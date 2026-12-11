@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="jour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes documents, sans compte — TexLib</title>
+<link rel="icon" href="../../charte/logo/texlib-favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="texlib.css">
+</head>
+<body>
+<header class="entete">
+  <div class="cadre">
+    <a class="marque" href="accueil.html" aria-label="TexLib, accueil"><svg aria-hidden="true"><use href="#symbole"/></svg><span class="mot" aria-hidden="true">T<span class="e">e</span>xLib</span></a>
+    <span class="etat">Session sans compte</span>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="tableau-visiteur.html" aria-current="page">Mes documents</a>
+      <a href="modeles.html">Modèles</a>
+      <a href="inscription.html#connexion">Se connecter</a>
+    </nav>
+  </div>
+</header>
+
+<main class="cadre">
+  <div class="bandeau-visiteur apparait" role="region" aria-label="Session sans compte">
+    <div>
+      <p><b>Vous travaillez sans compte.</b></p>
+      <p>Vos documents restent accessibles depuis ce navigateur pendant 30 jours après votre dernière visite. Si vous effacez ses cookies, vous en perdez l'accès. Créez un compte pour les garder, sans rien perdre.</p>
+    </div>
+    <a class="btn btn-principal btn-grand" href="inscription.html">Garder mes fichiers</a>
+  </div>
+
+  <div class="tb-tete apparait">
+    <h1>Mes documents</h1>
+    <div class="tb-outils">
+      <div class="recherche"><label class="sr" for="r">Rechercher un document</label><input id="r" type="search" placeholder="Rechercher un document"></div>
+      <a class="btn btn-second" href="modeles.html">Nouveau document</a>
+    </div>
+  </div>
+
+  <table class="liste-docs apparait">
+    <caption class="sr">Documents de cette session, avec la durée de conservation restante</caption>
+    <thead><tr><th scope="col">Document</th><th scope="col" class="col-type">Modèle</th><th scope="col" class="col-date">Modifié</th><th scope="col">Gardé encore</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="col-doc"><div class="doc"><div class="page-trait" aria-hidden="true"><i class="t"></i><i></i><i class="c"></i><i class="p"></i></div><div><a href="#">Article, brouillon</a><small>main.tex · 3 fichiers</small></div></div></td>
+        <td class="col-type">Article</td><td class="col-date">Il y a 12 minutes</td>
+        <td><span class="jours">30 jours</span></td>
+        <td><div class="actions-doc"><a class="btn btn-second" href="#">Ouvrir</a><a class="btn btn-second" href="#" aria-label="Télécharger le PDF de Article, brouillon">PDF</a></div></td>
+      </tr>
+      <tr>
+        <td class="col-doc"><div class="doc"><div class="page-trait diapo" aria-hidden="true"><i class="t"></i><i class="p"></i><i class="c"></i></div><div><a href="#">Présentation de séminaire</a><small>main.tex · 5 fichiers</small></div></div></td>
+        <td class="col-type">Présentation</td><td class="col-date">Hier</td>
+        <td><span class="jours">29 jours</span></td>
+        <td><div class="actions-doc"><a class="btn btn-second" href="#">Ouvrir</a><a class="btn btn-second" href="#" aria-label="Télécharger le PDF de Présentation de séminaire">PDF</a></div></td>
+      </tr>
+      <tr>
+        <td class="col-doc"><div class="doc"><div class="page-trait" aria-hidden="true"><i class="t"></i><i class="p"></i><i class="c"></i><i></i></div><div><a href="#">Rapport technique</a><small>main.tex · 8 fichiers</small></div></div></td>
+        <td class="col-type">Rapport</td><td class="col-date">Il y a 26 jours</td>
+        <td><span class="jours bientot">4 jours</span></td>
+        <td><div class="actions-doc"><a class="btn btn-second" href="#">Ouvrir</a><a class="btn btn-second" href="#" aria-label="Télécharger le PDF de Rapport technique">PDF</a></div></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="pied-liste">
+    <span>3 documents · données d'exemple</span>
+    <span>Partager un document demande un compte.</span>
+  </div>
+</main>
+
+<footer class="pied">
+  <div class="cadre">
+    <div><p>Compilation cloisonnée, connexion chiffrée, documents privés par défaut. <a href="accueil.html#garanties">Voir les garanties</a></p><p>TexLib, fondé sur Overleaf Community Edition (AGPL v3) ; projet indépendant d'Overleaf.</p></div>
+    <ul><li><a href="#">Conditions d'utilisation</a></li><li><a href="#">Données personnelles</a></li><li><a href="#">Code source</a></li></ul>
+    <div class="affichage"><span>Affichage</span>
+      <div class="groupe" role="group" aria-label="Taille du texte"><button class="outil" data-taille="-1" aria-label="Réduire le texte">A−</button><button class="outil" data-taille="0" aria-label="Taille normale">100 %</button><button class="outil" data-taille="1" aria-label="Agrandir le texte">A+</button></div>
+      <div class="groupe"><button class="outil" data-theme-bascule aria-pressed="false">Nuit</button></div>
+    </div>
+  </div>
+</footer>
+<script src="texlib.js"></script>
+</body>
+</html>

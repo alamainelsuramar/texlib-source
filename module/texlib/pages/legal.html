@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="jour">
+<head>
+<meta charset="utf-8">
+<meta name="texlib-csrf" content="{{csrf}}">
+<meta name="texlib-session" content="{{session}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{titre}} — TexLib</title>
+<link rel="icon" href="/texlib/static/texlib-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/texlib/static/texlib.css">
+<style>
+.texte { max-width: 68ch; padding: 64px 0 96px; }
+.texte h1 { margin: 12px 0 32px; }
+.texte h2 { font-size: 1.375rem; margin: 40px 0 12px; }
+.texte p, .texte li { line-height: 1.65; }
+</style>
+</head>
+<body>
+<header class="entete">
+  <div class="cadre">
+    <a class="marque" href="/accueil" aria-label="TexLib, accueil"><svg aria-hidden="true"><use href="#symbole"/></svg><span class="mot" aria-hidden="true">T<span class="e">e</span>xLib</span></a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="/modeles">Modèles</a>
+      <a href="/tableau">Mes documents</a>
+      <a href="/inscription#connexion">Se connecter</a>
+    </nav>
+  </div>
+</header>
+
+<main class="cadre">
+  <article class="texte apparait">
+    <p class="surtitre">TexLib</p>
+    <h1>{{titre}}</h1>
+    {{contenu}}
+  </article>
+</main>
+
+<!--don-->
+<aside class="don-bandeau" aria-label="Soutenir TexLib">
+  <div class="cadre">
+    <svg class="don-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V15"/><path d="M16 17c0-5 3.5-8 9-8 0 5.5-3.5 8-9 8z"/><path d="M16 21c0-4-3-6.5-7.5-6.5 0 4.5 3 6.5 7.5 6.5z"/><path d="M9 29h14"/></svg>
+    <p><strong>Un projet autoporté.</strong> TexLib est gratuit et sans publicité ; votre soutien permettra de le pérenniser.</p>
+    <a class="btn btn-second" href="{{don}}" target="_blank" rel="noopener">Faire un don</a>
+  </div>
+</aside>
+<!--/don-->
+<footer class="pied">
+  <div class="cadre">
+    <div><p>TexLib est un outil libre, fondé sur Overleaf Community Edition et sa version étendue (licence AGPL v3) ; projet indépendant d'Overleaf.</p></div>
+    <ul><li><a href="/conditions">Conditions d'utilisation</a></li><li><a href="/donnees">Données personnelles</a></li><li><a href="{{source}}">Code source</a></li></ul>
+  </div>
+</footer>
+<script src="/texlib/static/texlib-langue.js"></script>
+<script src="/texlib/static/texlib.js"></script>
+<script src="/texlib/static/texlib-app.js"></script>
+</body>
+</html>

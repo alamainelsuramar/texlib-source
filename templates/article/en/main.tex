@@ -1,0 +1,51 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[style=numeric,backend=biber]{biblatex}
+\addbibresource{references.bib}
+
+\title{Title of the article}
+\author{First Name Last Name \\ \small Laboratory, institution}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A few lines of abstract: the question, the method, the main result.
+\end{abstract}
+
+\section{Introduction}
+Write here. A citation looks like this~\cite{knuth1984}.
+
+\section{Method}
+A numbered equation:
+\begin{equation}
+  E = m c^2
+  \label{eq:energy}
+\end{equation}
+It is referred to as equation~\eqref{eq:energy}.
+
+\section{Results}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lrr}
+    \hline
+    Trial & Value & Deviation \\
+    \hline
+    A & 1.0 & 0.1 \\
+    B & 2.0 & 0.2 \\
+    \hline
+  \end{tabular}
+  \caption{An example table.}
+\end{table}
+
+\section{Conclusion}
+What to remember.
+
+\printbibliography
+\end{document}

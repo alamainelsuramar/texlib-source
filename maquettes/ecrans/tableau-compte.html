@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="jour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes projets — TexLib</title>
+<link rel="icon" href="../../charte/logo/texlib-favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="texlib.css">
+</head>
+<body>
+<header class="entete">
+  <div class="cadre">
+    <a class="marque" href="accueil.html" aria-label="TexLib, accueil"><svg aria-hidden="true"><use href="#symbole"/></svg><span class="mot" aria-hidden="true">T<span class="e">e</span>xLib</span></a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="tableau-compte.html" aria-current="page">Mes projets</a>
+      <a href="modeles.html">Modèles</a>
+      <span class="compte-menu"><span class="initiales" aria-hidden="true">AC</span><a href="#">Mon compte</a></span>
+    </nav>
+  </div>
+</header>
+
+<main class="cadre">
+  <div class="tb-tete apparait">
+    <div><p class="surtitre">Compte</p><h1>Mes projets</h1></div>
+    <div class="tb-outils">
+      <div class="recherche"><label class="sr" for="r">Rechercher un projet</label><input id="r" type="search" placeholder="Rechercher un projet"></div>
+      <a class="btn btn-principal" href="modeles.html">Nouveau document</a>
+    </div>
+  </div>
+
+  <div class="cote-a-cote">
+    <div class="apparait">
+      <nav class="filtres" aria-label="Filtrer les projets">
+        <a href="#" aria-current="page">Tous<span>5</span></a>
+        <a href="#">Les miens<span>3</span></a>
+        <a href="#">Partagés avec moi<span>2</span></a>
+        <a href="#">Archivés<span>0</span></a>
+      </nav>
+      <table class="liste-docs">
+        <caption class="sr">Projets du compte</caption>
+        <thead><tr><th scope="col">Projet</th><th scope="col" class="col-type">Propriétaire</th><th scope="col" class="col-date">Modifié</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="col-doc"><div class="doc"><div class="page-trait" aria-hidden="true"><i class="t"></i><i class="st"></i><i class="p"></i><i></i></div><div><a href="#">Article pour la revue</a><small>3 coauteurs · 2 commentaires ouverts</small></div></div></td>
+            <td class="col-type">Vous</td><td class="col-date">Il y a 5 minutes</td>
+            <td><div class="actions-doc"><a class="btn btn-second" href="#">Ouvrir</a></div></td>
+          </tr>
+          <tr>
+            <td class="col-doc"><div class="doc"><div class="page-trait" aria-hidden="true"><i class="t" style="height:6px"></i><i class="c"></i><i></i></div><div><a href="#">Thèse, chapitres 1 à 4</a><small>Historique : 214 versions</small></div></div></td>
+            <td class="col-type">Vous</td><td class="col-date">Hier</td>
+            <td><div class="actions-doc"><a class="btn btn-second" href="#">Ouvrir</a></div></td>
+          </tr>
+          <tr>
+            <td class="col-doc"><div class="doc"><div class="page-trait diapo" aria-hidden="true"><i class="t"></i><i class="p"></i><i class="c"></i></div><div><a href="#">Soutenance</a><small>Partagé par B. Dupont · lecture et écriture</small></div></div></td>
+            <td class="col-type">B. Dupont</td><td class="col-date">Il y a 3 jours</td>
+            <td><div class="actions-doc"><a class="btn btn-second" href="#">Ouvrir</a></div></td>
+          </tr>
+          <tr>
+            <td class="col-doc"><div class="doc"><div class="page-trait" aria-hidden="true"><i class="t"></i><i class="p"></i><i class="c"></i><i></i></div><div><a href="#">Rapport d'activité</a><small>Seul</small></div></div></td>
+            <td class="col-type">Vous</td><td class="col-date">12 novembre</td>
+            <td><div class="actions-doc"><a class="btn btn-second" href="#">Ouvrir</a></div></td>
+          </tr>
+          <tr>
+            <td class="col-doc"><div class="doc"><div class="page-trait" aria-hidden="true"><i class="t"></i><i class="col"><b></b><b></b></i></div><div><a href="#">Note de synthèse</a><small>Partagé par C. Martin · lecture seule</small></div></div></td>
+            <td class="col-type">C. Martin</td><td class="col-date">3 novembre</td>
+            <td><div class="actions-doc"><a class="btn btn-second" href="#">Ouvrir</a></div></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pied-liste"><span>5 projets · données d'exemple</span><a class="lien" href="#">Importer un .zip</a></div>
+    </div>
+
+    <aside class="encart apparait" aria-label="Votre compte">
+      <h2>Votre compte</h2>
+      <p>Vos projets sont gardés sans limite de durée, avec leur historique complet.</p>
+      <dl><dt>Projets</dt><dd>5</dd><dt>Espace utilisé</dt><dd>[À FIXER]</dd></dl>
+      <p style="margin:20px 0 0"><a class="lien" href="#">Exporter toutes mes données</a></p>
+    </aside>
+  </div>
+</main>
+
+<footer class="pied">
+  <div class="cadre">
+    <div><p>TexLib, fondé sur Overleaf Community Edition (AGPL v3) ; projet indépendant d'Overleaf.</p></div>
+    <ul><li><a href="#">Conditions d'utilisation</a></li><li><a href="#">Données personnelles</a></li><li><a href="#">Code source</a></li></ul>
+    <div class="affichage"><span>Affichage</span>
+      <div class="groupe" role="group" aria-label="Taille du texte"><button class="outil" data-taille="-1" aria-label="Réduire le texte">A−</button><button class="outil" data-taille="0" aria-label="Taille normale">100 %</button><button class="outil" data-taille="1" aria-label="Agrandir le texte">A+</button></div>
+      <div class="groupe"><button class="outil" data-theme-bascule aria-pressed="false">Nuit</button></div>
+    </div>
+  </div>
+</footer>
+<script src="texlib.js"></script>
+</body>
+</html>

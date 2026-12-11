@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="jour">
+<head>
+<meta charset="utf-8">
+<meta name="texlib-csrf" content="{{csrf}}">
+<meta name="texlib-session" content="{{session}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TexLib — éditeur LaTeX en ligne, libre et sans compte</title>
+<link rel="icon" href="/texlib/static/texlib-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/texlib/static/texlib.css">
+<style>
+/* Titre composé */
+.hero { padding-top: 56px; }
+.source-titre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; margin-bottom: 36px; }
+.source-titre .etiquette { flex-basis: 100%; font-size: .875rem; color: var(--second); }
+.source-titre .code { flex: 1 1 420px; display: flex; align-items: center; gap: 4px; font: 400 1rem var(--mono); color: var(--titre); min-width: 0; }
+.source-titre .code .cmd { color: var(--boite); }
+.source-titre input { flex: 1; min-width: 0; height: 46px; padding: 0 8px; border: 0; border-bottom: 1.5px solid var(--titre); border-radius: 0; background: var(--aplat); font: inherit; color: var(--titre); }
+.source-titre input:focus { outline: 2px solid var(--boite); outline-offset: 2px; }
+.source-titre label.bascule { display: flex; align-items: center; gap: 10px; min-height: 46px; font-size: .9375rem; cursor: pointer; }
+.source-titre input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--boite); }
+.titre-compose { display: flex; flex-wrap: wrap; row-gap: .12em; margin: 0 0 0 -.3em; font: 400 clamp(2.6rem, 6.4vw, 5.5rem)/1.14 var(--serif); letter-spacing: -.01em; color: var(--titre); min-height: 1.2em; }
+.titre-compose .mt { display: inline-flex; align-items: flex-end; }
+.titre-compose .gl { width: .3em; height: .36em; margin-bottom: .3em; background: var(--colle); transition: background .3s; }
+.titre-compose .bx { border: 1px solid var(--boite); padding: 0 .03em; transition: border-color .3s; }
+.titre-compose.rendu .gl { background: transparent; }
+.titre-compose.rendu .bx { border-color: transparent; }
+.hero-bas { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 48px 64px; margin-top: 44px; align-items: start; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 28px; }
+.garde { border-left: 2px solid var(--boite); padding: 4px 0 4px 20px; font-size: .9375rem; }
+.garde dt { font: 500 .75rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--second); }
+.garde dd { margin: 0 0 14px; color: var(--texte); }
+.garde dd:last-child { margin-bottom: 0; }
+.filet-colle { height: 8px; background: var(--colle); margin-top: 88px; }
+
+/* Fenêtre d'éditeur */
+.fenetre { margin-top: 72px; border: 1px solid var(--titre); background: var(--fond); }
+.fen-barre { display: flex; align-items: center; gap: 16px; padding: 0 16px; height: 48px; border-bottom: 1px solid var(--filet); font-size: .875rem; }
+.fen-barre .nom { font-weight: 600; color: var(--titre); }
+.fen-barre .nom span { color: var(--second); font-weight: 400; }
+.fen-barre .btn { margin-left: auto; min-height: 34px; padding: 0 16px; font-size: .8125rem; }
+.fen-corps { display: grid; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr); min-height: 380px; }
+.arbo { border-right: 1px solid var(--filet); padding: 16px 0; font: 400 .8125rem/1 var(--mono); background: var(--aplat); }
+.arbo div { padding: 9px 16px; color: var(--texte); }
+.arbo .actif { background: var(--fond); box-shadow: inset 2px 0 0 var(--boite); color: var(--titre); }
+.source { padding: 18px 0; font: 400 .8125rem/1.85 var(--mono); border-right: 1px solid var(--filet); overflow: hidden; }
+.source div { padding: 0 16px; white-space: pre; display: flex; gap: 14px; }
+.source .n { color: var(--second); width: 1.4em; text-align: right; flex: none; opacity: .7; }
+.source .cmd { color: var(--boite); }
+.source .com { color: var(--second); }
+.source .actuelle { background: var(--aplat); }
+.apercu { background: var(--aplat); padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.feuille { width: 100%; max-width: 300px; aspect-ratio: 210/297; background: #fff; color: #111; border: 1px solid var(--filet); padding: 11% 10%; font-family: var(--serif); }
+.feuille .ft { text-align: center; font-size: 1.05rem; margin: 0; color: #000; }
+.feuille .fa { text-align: center; font-size: .7rem; margin: 4px 0 14px; }
+.feuille .fs { font-weight: 700; font-size: .8rem; margin: 0 0 4px; color: #000; }
+.feuille p { font-size: .62rem; line-height: 1.45; margin: 0 0 8px; text-align: justify; hyphens: auto; }
+.feuille .eq { text-align: center; font-style: italic; font-size: .72rem; margin: 6px 0 10px; }
+.apercu .statut { font: 400 .75rem var(--mono); color: var(--second); }
+.apercu .statut b { color: var(--titre); font-weight: 500; }
+
+/* Usages */
+.usages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--titre); }
+.usage { padding: 28px 28px 8px 0; }
+.usage + .usage { padding-left: 28px; border-left: 1px solid var(--filet); }
+.usage .num { font: 400 .875rem var(--mono); color: var(--boite); margin: 0 0 12px; }
+.usage p { margin: 10px 0 0; color: var(--texte); }
+
+/* Modèles */
+.modeles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.modele { display: block; text-decoration: none; color: inherit; }
+.modele .page-trait { transition: border-color .2s, transform .2s; }
+.modele:hover .page-trait { border-color: var(--titre); transform: translateY(-3px); }
+.modele h3 { margin: 16px 0 4px; }
+.modele p { margin: 0; font-size: .875rem; color: var(--second); }
+.modele .meta { font: 400 .75rem var(--mono); color: var(--second); margin-top: 8px; }
+.modele .vignette { background: var(--aplat); padding: 18px; display: flex; align-items: center; justify-content: center; min-height: 250px; }
+.modele .vignette .page-trait { width: 70%; }
+.modele .vignette .page-trait.diapo { width: 100%; }
+
+/* Garanties */
+.garanties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.garantie { background: var(--aplat); border-top: 2px solid var(--titre); padding: 26px 26px 28px; }
+.garantie:nth-child(-n+2) { border-top-color: var(--boite); }
+.garantie h3 { font-size: 1.125rem; margin-bottom: 10px; }
+.garantie p { margin: 0; font-size: .9375rem; }
+.garantie .preuve { margin-top: 14px; font: 400 .75rem var(--mono); color: var(--second); }
+.a-completer { font-family: var(--mono); font-size: .85em; background: var(--fond); border: 1px dashed var(--second); padding: 0 4px; }
+
+/* Import */
+.import { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; counter-reset: etape; }
+.etape { border-left: 2px solid var(--boite); padding: 4px 0 4px 20px; }
+.etape::before { counter-increment: etape; content: "0" counter(etape); display: block; font: 400 .875rem var(--mono); color: var(--boite); margin-bottom: 8px; }
+.etape p { margin: 8px 0 0; font-size: .9375rem; }
+.etape code { font: 400 .8125rem var(--mono); background: var(--aplat); padding: 1px 5px; }
+
+/* FAQ */
+.faq { border-top: 1px solid var(--titre); }
+.faq details { border-bottom: 1px solid var(--filet); }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 64px; font: 700 1.125rem var(--serif); color: var(--titre); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; width: 12px; height: 12px; border-right: 1.5px solid var(--titre); border-bottom: 1.5px solid var(--titre); transform: rotate(45deg) translate(-3px, -3px); transition: transform .2s; flex: none; }
+.faq details[open] summary::after { transform: rotate(225deg); }
+.faq details p { margin: 0 0 24px; max-width: 46em; }
+
+/* Dernier appel */
+.appel { margin-top: 120px; background: var(--aplat); border-top: 2px solid var(--colle); }
+.appel .cadre { padding-top: 64px; padding-bottom: 64px; display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.appel .pied { margin: 0; }
+
+@media (max-width: 960px) {
+  .hero-bas { grid-template-columns: 1fr; }
+  .fen-corps { grid-template-columns: 1fr; }
+  .arbo, .apercu { display: none; }
+  .source { border-right: 0; }
+  .usages, .garanties, .import { grid-template-columns: 1fr; }
+  .usage + .usage { padding-left: 0; border-left: 0; border-top: 1px solid var(--filet); }
+  .modeles { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .modeles { grid-template-columns: 1fr; }
+  .nav .secondaire { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="entete">
+  <div class="cadre">
+    <a class="marque" href="/accueil" aria-label="TexLib, accueil"><svg aria-hidden="true"><use href="#symbole"/></svg><span class="mot" aria-hidden="true">T<span class="e">e</span>xLib</span></a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a class="secondaire" href="/modeles">Modèles</a>
+      <a class="secondaire" href="#garanties">Garanties</a>
+      <a class="secondaire" href="{{source}}">Code source</a>
+      <a href="/inscription#connexion">Se connecter</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero cadre">
+    <div class="source-titre">
+      <label class="etiquette" for="source">Modifiez le source : le titre se recompose.</label>
+      <div class="code"><span class="cmd">\title</span><span>{</span><input id="source" type="text" maxlength="80" value="Écrire en LaTeX, sans compte" autocomplete="off" spellcheck="false"><span>}</span></div>
+      <label class="bascule"><input type="checkbox" id="trace" checked> Montrer les boîtes et la colle</label>
+    </div>
+    <h1 class="titre-compose" id="titre" aria-live="polite" data-sans-traduction>Écrire en LaTeX, sans compte</h1>
+    <p class="discret" style="margin:14px 0 0">TeX compose chaque page en alignant des boîtes, séparées par une colle élastique.</p>
+
+    <div class="hero-bas">
+      <div>
+        <p class="chapeau" style="margin:0">Un éditeur LaTeX en ligne, libre et gratuit. Ouvrez un modèle et compilez tout de suite ; créez un compte seulement pour garder vos fichiers ou écrire à plusieurs.</p>
+        <div class="actions">
+          <a class="btn btn-principal btn-grand" href="/modeles">Nouveau document</a>
+          <a href="/inscription">Créer un compte</a>
+        </div>
+        <p class="discret" style="margin:16px 0 0">Aucune inscription. Un document sans compte est gardé 30 jours dans ce navigateur.</p>
+      </div>
+      <dl class="garde">
+        <dt>Compilation</dt><dd>TeX Live complet, dans un conteneur isolé et sans réseau</dd>
+        <dt>Écrire à plusieurs</dt><dd>Temps réel, commentaires, suivi des modifications</dd>
+        <dt>Code</dt><dd>Libre, licence AGPL v3</dd>
+      </dl>
+    </div>
+
+    <div class="fenetre apparait" aria-label="Aperçu de l'éditeur" role="img">
+      <div class="fen-barre">
+        <span class="nom">article-brouillon <span>· TexLib</span></span>
+        <span class="discret">Enregistré</span>
+        <span class="btn btn-principal" aria-hidden="true">Compiler</span>
+      </div>
+      <div class="fen-corps">
+        <div class="arbo"><div class="actif">main.tex</div><div>references.bib</div><div>figures/</div></div>
+        <div class="source">
+          <div><span class="n">1</span><span><span class="cmd">\documentclass</span>{article}</span></div>
+          <div><span class="n">2</span><span><span class="cmd">\usepackage</span>[french]{babel}</span></div>
+          <div><span class="n">3</span><span><span class="cmd">\title</span>{Une ligne bien composée}</span></div>
+          <div><span class="n">4</span><span><span class="cmd">\author</span>{A. Chercheuse}</span></div>
+          <div><span class="n">5</span><span><span class="cmd">\begin</span>{document}</span></div>
+          <div><span class="n">6</span><span><span class="cmd">\maketitle</span></span></div>
+          <div><span class="n">7</span><span><span class="cmd">\section</span>{Introduction}</span></div>
+          <div class="actuelle"><span class="n">8</span><span>Les boîtes s'alignent sur la ligne</span></div>
+          <div><span class="n">9</span><span>de base, la colle absorbe l'écart.</span></div>
+          <div><span class="n">10</span><span><span class="cmd">\[</span> E = mc^2 <span class="cmd">\]</span></span></div>
+          <div><span class="n">11</span><span><span class="com">% compilé à l'abri, sans réseau</span></span></div>
+          <div><span class="n">12</span><span><span class="cmd">\end</span>{document}</span></div>
+        </div>
+        <div class="apercu">
+          <div class="feuille">
+            <p class="ft">Une ligne bien composée</p>
+            <p class="fa">A. Chercheuse</p>
+            <p class="fs">1&nbsp;&nbsp;Introduction</p>
+            <p>Les boîtes s'alignent sur la ligne de base, la colle absorbe l'écart entre les mots pour justifier chaque ligne de la page.</p>
+            <p class="eq">E = mc²</p>
+          </div>
+          <span class="statut"><b>main.pdf</b> · 1 page</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cadre"><div class="filet-colle" aria-hidden="true"></div></div>
+
+  <section class="section cadre apparait">
+    <div class="section-tete"><h2>Trois façons de l'utiliser</h2><p>Du premier PDF au manuscrit à plusieurs mains, sans changer d'outil.</p></div>
+    <div class="usages">
+      <div class="usage"><p class="num">01</p><h3>Sans compte</h3><p>« Nouveau document », un modèle, et vous compilez. Rien à remplir. Le document reste 30 jours dans ce navigateur.</p></div>
+      <div class="usage"><p class="num">02</p><h3>Avec un compte</h3><p>Vos projets sont gardés avec leur historique. Le compte se crée en une étape, à tout moment, sans rien perdre de ce que vous avez écrit.</p></div>
+      <div class="usage"><p class="num">03</p><h3>À plusieurs</h3><p>Invitez vos coauteurs par lien. Chacun écrit dans le même document, avec commentaires et suivi des modifications.</p></div>
+    </div>
+  </section>
+
+  <section class="section cadre apparait" id="modeles">
+    <div class="section-tete"><h2>Quatre points de départ</h2><p>Un clic ouvre l'éditeur avec un document prêt à compiler.</p></div>
+    <div class="modeles">
+      <a class="modele" href="/modeles"><div class="vignette"><div class="page-trait"><i class="t"></i><i class="st"></i><i class="c"></i><i class="col"><b></b><b></b></i><i></i></div></div><h3>Article</h3><p>Article scientifique, une ou deux colonnes.</p><p class="meta">article · pdfLaTeX</p></a>
+      <a class="modele" href="/modeles"><div class="vignette"><div class="page-trait"><i class="t"></i><i class="p"></i><i class="c"></i><i></i><i></i></div></div><h3>Rapport</h3><p>Rapport technique ou rapport de stage.</p><p class="meta">report · pdfLaTeX</p></a>
+      <a class="modele" href="/modeles"><div class="vignette"><div class="page-trait"><i class="t" style="height:14%;margin-top:10%"></i><i class="c" style="align-self:center"></i><i class="st"></i></div></div><h3>Thèse</h3><p>Mémoire ou thèse, organisé par chapitres.</p><p class="meta">book · pdfLaTeX</p></a>
+      <a class="modele" href="/modeles"><div class="vignette"><div class="page-trait diapo"><i class="t"></i><i class="p" style="height:44%"></i><i class="c"></i></div></div><h3>Présentation</h3><p>Diapositives Beamer, prêtes à projeter.</p><p class="meta">beamer · pdfLaTeX</p></a>
+    </div>
+  </section>
+
+  <section class="section cadre apparait" id="garanties">
+    <div class="section-tete"><h2>Ce que la plateforme garantit</h2><p>Ouvert à tous, sans rien céder sur la protection de vos documents. Chaque garantie est testée avant d'être affichée.</p></div>
+    <div class="garanties">
+      <div class="garantie" data-garantie="cloisonnement"><h3>Compilation cloisonnée</h3><p>Chaque compilation tourne dans un conteneur jetable, sans réseau, limité en durée et en mémoire, sans accès aux autres projets.</p><p class="preuve">Testé · voir tests/securite</p></div>
+      <div class="garantie" data-garantie="prives"><h3>Documents privés par défaut</h3><p>Un projet n'est visible que de vous, tant que vous ne partagez pas son lien.</p></div>
+      <div class="garantie" data-garantie="https"><h3>Connexion chiffrée</h3><p>Tous les échanges avec le serveur passent par HTTPS.</p></div>
+      <div class="garantie" data-garantie="source"><h3>Code source ouvert</h3><p>Le logiciel est publié sous licence AGPL v3 : chacun peut vérifier ce qu'il fait.</p></div>
+      <div class="garantie" data-garantie="sauvegardes"><h3>Sauvegardes</h3><p>Les projets des comptes sont sauvegardés {{sauvegarde_frequence}}, hors du serveur, chiffrés.</p></div>
+      <div class="garantie" data-garantie="donnees"><h3>Vos données restent les vôtres</h3><p>Export complet et suppression du compte en un clic. Hébergement : {{hebergement_lieu}}.</p></div>
+    </div>
+  </section>
+
+  <section class="section cadre apparait">
+    <div class="section-tete"><h2>Venir avec un projet existant</h2><p>Un projet LaTeX déjà écrit ailleurs se reprend tel quel, dossiers, bibliographie et figures compris.</p></div>
+    <div class="import">
+      <div class="etape"><h3>Téléchargez le source</h3><p>Dans votre outil actuel, exportez le projet en archive <code>.zip</code>.</p></div>
+      <div class="etape"><h3>Déposez l'archive</h3><p>Glissez le <code>.zip</code> sur la liste de vos documents, ou choisissez « Importer ».</p></div>
+      <div class="etape"><h3>Continuez d'écrire</h3><p>Le fichier principal et le compilateur sont détectés ; il reste à compiler.</p></div>
+    </div>
+  </section>
+
+  <section class="section cadre apparait">
+    <div class="section-tete"><h2>Questions</h2><p>Les réponses courtes aux questions qu'on nous pose.</p></div>
+    <div class="faq">
+      <details><summary>Faut-il vraiment aucun compte ?</summary><p>Aucun. Un document créé sans compte est lié à ce navigateur et gardé 30 jours après votre dernière visite. Si vous effacez les cookies, vous perdez l'accès : créez un compte pour le garder.</p></details>
+      <details><summary>Que deviennent mes documents si je crée un compte ensuite ?</summary><p>Ils passent sur votre compte, avec leurs fichiers et leur historique. Rien n'est recopié ni perdu.</p></details>
+      <details><summary>Où vivent mes fichiers ?</summary><p>Sur notre serveur, {{hebergement_lieu}}. Vous pouvez tout exporter à tout moment.</p></details>
+      <details><summary>Est-ce vraiment collaboratif ?</summary><p>Oui : plusieurs personnes écrivent en même temps dans le même document, laissent des commentaires et proposent des modifications à accepter ou refuser. Le partage demande un compte.</p></details>
+      <details><summary>Quels paquets LaTeX sont disponibles ?</summary><p>Toute la distribution TeX Live. Les commandes système (<code>\write18</code>) sont désactivées, pour la sécurité de tous.</p></details>
+    </div>
+  </section>
+
+  <!--don-->
+  <section class="section cadre apparait" id="soutenir">
+    <div class="don">
+      <div class="don-tete"><svg class="don-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V15"/><path d="M16 17c0-5 3.5-8 9-8 0 5.5-3.5 8-9 8z"/><path d="M16 21c0-4-3-6.5-7.5-6.5 0 4.5 3 6.5 7.5 6.5z"/><path d="M9 29h14"/></svg><p class="don-sur">Soutenir TexLib</p><h2>Un projet autoporté</h2></div>
+      <div class="don-corps">
+        <p>TexLib est gratuit, sans publicité, et ne revend aucune donnée. Il ne reçoit aucun financement extérieur : le serveur, les sauvegardes et l'entretien reposent sur ses seuls moyens.</p>
+        <p>Votre soutien, même modeste, permettra de le pérenniser et de le garder ouvert à tous.</p>
+        <p class="don-actions"><a class="btn btn-principal" href="{{don}}" target="_blank" rel="noopener">Faire un don</a><span class="don-note">Du montant de votre choix.</span></p>
+      </div>
+    </div>
+  </section>
+  <!--/don-->
+
+  <section class="appel apparait">
+    <div class="cadre">
+      <h2>Votre prochain document commence ici.</h2>
+      <a class="btn btn-principal btn-grand" href="/modeles">Nouveau document</a>
+    </div>
+  </section>
+</main>
+
+<footer class="pied" style="margin-top:0">
+  <div class="cadre">
+    <div>
+      <p>TexLib est un outil libre pour la science ouverte. Il est fondé sur Overleaf Community Edition et sa version étendue (licence AGPL v3) ; c'est un projet indépendant d'Overleaf.</p>
+      <p>Copyright des auteurs d'origine conservé.</p>
+    </div>
+    <ul>
+      <li><a href="/conditions">Conditions d'utilisation</a></li>
+      <li><a href="/donnees">Données personnelles</a></li>
+      <li><a href="{{source}}">Code source</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <!--don--><li><a href="{{don}}" target="_blank" rel="noopener">Soutenir TexLib</a></li><!--/don-->
+    </ul>
+  </div>
+</footer>
+
+<script src="/texlib/static/texlib-langue.js"></script>
+<script src="/texlib/static/texlib.js"></script>
+<script src="/texlib/static/texlib-app.js"></script>
+<script>
+(function () {
+  var champ = document.getElementById('source'), titre = document.getElementById('titre'), trace = document.getElementById('trace');
+  function composer() {
+    var mots = champ.value.trim().split(/\s+/).filter(Boolean);
+    titre.textContent = '';
+    titre.setAttribute('aria-label', champ.value);
+    mots.forEach(function (m) {
+      var mt = document.createElement('span'); mt.className = 'mt';
+      var gl = document.createElement('span'); gl.className = 'gl'; gl.setAttribute('aria-hidden', 'true');
+      var bx = document.createElement('span'); bx.className = 'bx'; bx.setAttribute('aria-hidden', 'true'); bx.textContent = m;
+      mt.appendChild(gl); mt.appendChild(bx); titre.appendChild(mt);
+    });
+  }
+  // Le titre suit la langue tant que le visiteur n'a pas réécrit le source.
+  var defaut = { fr: 'Écrire en LaTeX, sans compte', en: 'Write in LaTeX, no account needed' };
+  function suivreLangue(l) {
+    if (champ.value === defaut.fr || champ.value === defaut.en) { champ.value = defaut[l] || defaut.fr; composer(); }
+  }
+  document.addEventListener('texlib:langue', function (e) { suivreLangue(e.detail); });
+  if (window.TexLibLangue) champ.value = defaut[window.TexLibLangue.langue()] || champ.value;
+  champ.addEventListener('input', composer);
+  trace.addEventListener('change', function () { titre.classList.toggle('rendu', !trace.checked); });
+  composer();
+})();
+</script>
+</body>
+</html>

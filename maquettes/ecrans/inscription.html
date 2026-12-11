@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="jour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer un compte — TexLib</title>
+<link rel="icon" href="../../charte/logo/texlib-favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="texlib.css">
+<style>
+.scene { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 64px 96px; padding: 72px 0 0; align-items: start; }
+.gauche h1 { margin-bottom: 20px; }
+.gauche .liste { margin: 40px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--titre); }
+.gauche .liste li { display: grid; grid-template-columns: 48px 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--filet); }
+.gauche .liste .num { font: 400 .875rem var(--mono); color: var(--boite); padding-top: 2px; }
+.gauche .liste b { display: block; font: 700 1.0625rem var(--serif); color: var(--titre); }
+.gauche .liste span { font-size: .9375rem; }
+.formulaire { background: var(--aplat); border-top: 2px solid var(--colle); padding: 36px 36px 32px; }
+.onglets { display: flex; border-bottom: 1px solid var(--filet); margin-bottom: 28px; }
+.onglets button { flex: 1; min-height: 48px; background: none; border: 0; font: 600 .9375rem var(--sans); color: var(--second); cursor: pointer; box-shadow: inset 0 -2px 0 transparent; }
+.onglets button[aria-selected="true"] { color: var(--titre); box-shadow: inset 0 -2px 0 var(--boite); }
+.formulaire form { display: flex; flex-direction: column; gap: 20px; }
+.formulaire .btn { width: 100%; }
+.mdp { position: relative; }
+.mdp button { position: absolute; right: 4px; bottom: 4px; height: 40px; min-width: 64px; background: none; border: 0; font: 500 .8125rem var(--sans); color: var(--boite); cursor: pointer; }
+.jauge { display: flex; gap: 4px; margin-top: 2px; }
+.jauge i { flex: 1; height: 3px; background: var(--filet); transition: background .2s; }
+.jauge[data-n="1"] i:nth-child(-n+1), .jauge[data-n="2"] i:nth-child(-n+2) { background: var(--colle); }
+.jauge[data-n="3"] i:nth-child(-n+3), .jauge[data-n="4"] i { background: var(--boite); }
+.case { display: flex; gap: 12px; align-items: flex-start; font-size: .875rem; }
+.case input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--boite); flex: none; }
+.legal { font-size: .8125rem; color: var(--second); margin: 4px 0 0; }
+.conversion { margin-top: 20px; display: flex; gap: 14px; background: var(--fond); border-left: 2px solid var(--boite); padding: 14px 16px; font-size: .875rem; }
+[hidden] { display: none !important; }
+@media (max-width: 900px) { .scene { grid-template-columns: 1fr; padding-top: 40px; } .formulaire { padding: 28px 20px; } }
+</style>
+</head>
+<body>
+<header class="entete">
+  <div class="cadre">
+    <a class="marque" href="accueil.html" aria-label="TexLib, accueil"><svg aria-hidden="true"><use href="#symbole"/></svg><span class="mot" aria-hidden="true">T<span class="e">e</span>xLib</span></a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="modeles.html">Modèles</a>
+      <a href="tableau-visiteur.html">Mes documents</a>
+    </nav>
+  </div>
+</header>
+
+<main class="cadre">
+  <div class="scene">
+    <div class="gauche apparait">
+      <p class="surtitre">Compte TexLib</p>
+      <h1>Gardez vos documents.</h1>
+      <p class="chapeau">Une adresse e-mail et un mot de passe, rien d'autre. Les documents que vous avez créés sans compte passent sur le vôtre, historique compris.</p>
+      <ul class="liste">
+        <li><span class="num">01</span><span><b>Sans limite de durée</b>Vos projets restent tant que vous gardez votre compte.</span></li>
+        <li><span class="num">02</span><span><b>À plusieurs</b>Invitez des coauteurs par lien, avec commentaires et suivi des modifications.</span></li>
+        <li><span class="num">03</span><span><b>Vos données</b>Export complet et suppression du compte à tout moment.</span></li>
+      </ul>
+    </div>
+
+    <div class="formulaire apparait">
+      <div class="onglets" role="tablist">
+        <button role="tab" id="o-ins" aria-selected="true" aria-controls="p-ins">Créer un compte</button>
+        <button role="tab" id="o-con" aria-selected="false" aria-controls="p-con">Se connecter</button>
+      </div>
+
+      <form id="p-ins" role="tabpanel" aria-labelledby="o-ins" onsubmit="return false">
+        <div class="champ"><label for="e1">Adresse e-mail</label><input id="e1" type="email" autocomplete="email" placeholder="prenom.nom@exemple.fr" required></div>
+        <div class="champ mdp"><label for="m1">Mot de passe</label><input id="m1" type="password" autocomplete="new-password" minlength="8" required aria-describedby="a1"><button type="button" data-voir="m1">Afficher</button></div>
+        <div><div class="jauge" id="jauge" data-n="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="aide discret" id="a1" style="margin:6px 0 0">8 caractères au moins. Une phrase courte se retient mieux.</p></div>
+        <label class="case"><input type="checkbox" required> <span>J'accepte les <a href="#">conditions d'utilisation</a> et la <a href="#">politique de données</a>.</span></label>
+        <button class="btn btn-principal btn-grand" type="submit">Créer mon compte</button>
+        <div class="conversion"><span><b>2 documents</b> créés sans compte dans ce navigateur seront rattachés à votre compte.</span></div>
+      </form>
+
+      <form id="p-con" role="tabpanel" aria-labelledby="o-con" hidden onsubmit="return false">
+        <div class="champ"><label for="e2">Adresse e-mail</label><input id="e2" type="email" autocomplete="email" required></div>
+        <div class="champ mdp"><label for="m2">Mot de passe</label><input id="m2" type="password" autocomplete="current-password" required><button type="button" data-voir="m2">Afficher</button></div>
+        <button class="btn btn-principal btn-grand" type="submit">Se connecter</button>
+        <a class="lien" href="#" style="font-size:.875rem">Mot de passe oublié</a>
+      </form>
+      <p class="legal">Aucune publicité, aucun traceur. Votre adresse ne sert qu'à vous connecter et à récupérer votre mot de passe.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="pied">
+  <div class="cadre">
+    <div><p>TexLib est un outil libre, fondé sur Overleaf Community Edition et sa version étendue (licence AGPL v3) ; projet indépendant d'Overleaf.</p></div>
+    <ul><li><a href="#">Conditions d'utilisation</a></li><li><a href="#">Données personnelles</a></li><li><a href="#">Code source</a></li></ul>
+    <div class="affichage"><span>Affichage</span>
+      <div class="groupe" role="group" aria-label="Taille du texte"><button class="outil" data-taille="-1" aria-label="Réduire le texte">A−</button><button class="outil" data-taille="0" aria-label="Taille normale">100 %</button><button class="outil" data-taille="1" aria-label="Agrandir le texte">A+</button></div>
+      <div class="groupe"><button class="outil" data-theme-bascule aria-pressed="false">Nuit</button></div>
+    </div>
+  </div>
+</footer>
+<script src="texlib.js"></script>
+<script>
+(function () {
+  var oi = document.getElementById('o-ins'), oc = document.getElementById('o-con'), pi = document.getElementById('p-ins'), pc = document.getElementById('p-con');
+  function onglet(con) {
+    oi.setAttribute('aria-selected', !con); oc.setAttribute('aria-selected', con);
+    pi.hidden = con; pc.hidden = !con;
+  }
+  oi.onclick = function () { onglet(false); }; oc.onclick = function () { onglet(true); };
+  if (location.hash === '#connexion') onglet(true);
+  document.querySelectorAll('[data-voir]').forEach(function (b) {
+    b.onclick = function () { var c = document.getElementById(b.dataset.voir); var v = c.type === 'password'; c.type = v ? 'text' : 'password'; b.textContent = v ? 'Masquer' : 'Afficher'; };
+  });
+  var m = document.getElementById('m1'), j = document.getElementById('jauge');
+  m.addEventListener('input', function () {
+    var v = m.value, n = 0;
+    if (v.length >= 8) n++; if (v.length >= 12) n++; if (/[^a-zA-Z]/.test(v)) n++; if (v.length >= 16) n++;
+    j.dataset.n = v ? Math.max(1, n) : 0;
+  });
+})();
+</script>
+</body>
+</html>

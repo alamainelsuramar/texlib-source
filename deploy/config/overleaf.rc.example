@@ -1,0 +1,22 @@
+# Copié par deploy/install.sh dans overleaf-toolkit/config/overleaf.rc.
+# Clés vérifiées dans lib/config-seed/overleaf.rc du Toolkit (commit figé dans deploy/versions.env).
+PROJECT_NAME=texlib
+OVERLEAF_DATA_PATH=data/overleaf
+# Obligatoire : sans SERVER_PRO=true, le Toolkit retombe sur des compilations NON cloisonnées.
+SERVER_PRO=true
+SIBLING_CONTAINERS_ENABLED=true
+SIBLING_CONTAINERS_PULL=true
+DOCKER_SOCKET_PATH=/var/run/docker.sock
+# Écoute locale seulement : le proxy HTTPS (phase 5) est seul exposé.
+OVERLEAF_LISTEN_IP=127.0.0.1
+OVERLEAF_PORT=8080
+MONGO_ENABLED=true
+MONGO_DATA_PATH=data/mongo
+MONGO_IMAGE=mongo
+MONGO_VERSION=8.0
+REDIS_ENABLED=true
+REDIS_DATA_PATH=data/redis
+REDIS_IMAGE=redis:7.4
+REDIS_AOF_PERSISTENCE=true
+GIT_BRIDGE_ENABLED=false
+NGINX_ENABLED=false

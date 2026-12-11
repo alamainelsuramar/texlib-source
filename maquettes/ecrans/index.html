@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="jour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TexLib — maquettes, phase 1</title>
+<link rel="icon" href="../../charte/logo/texlib-favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="texlib.css">
+<style>
+.ecrans { margin-top: 48px; border-top: 1px solid var(--titre); counter-reset: e; }
+.ecrans a { display: grid; grid-template-columns: 64px 1fr auto; gap: 24px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--filet); text-decoration: none; color: inherit; }
+.ecrans a::before { counter-increment: e; content: "0" counter(e); font: 400 .875rem var(--mono); color: var(--boite); }
+.ecrans b { font: 700 1.375rem var(--serif); color: var(--titre); display: block; }
+.ecrans span { color: var(--second); font-size: .9375rem; }
+.ecrans em { font: normal 400 .8125rem var(--mono); color: var(--second); }
+.ecrans a:hover b { color: var(--boite); }
+</style>
+</head>
+<body>
+<header class="entete"><div class="cadre"><a class="marque" href="index.html" aria-label="TexLib, maquettes"><svg aria-hidden="true"><use href="#symbole"/></svg><span class="mot" aria-hidden="true">T<span class="e">e</span>xLib</span></a><span class="etat">Maquettes · phase 1</span></div></header>
+<main class="cadre" style="padding-top:64px">
+  <p class="surtitre">Direction B, boîtes et colle</p>
+  <h1>Cinq écrans</h1>
+  <p class="chapeau">HTML et CSS statiques, ordinateur et téléphone, jour et nuit. Les données affichées sont des exemples. Règles : <a class="lien" href="../../docs/DESIGN.md">docs/DESIGN.md</a> et <a class="lien" href="../../charte/charte-graphique.html">charte graphique</a>.</p>
+  <nav class="ecrans" aria-label="Écrans">
+    <a href="accueil.html"><div><b>Accueil</b><span>Titre composé, aperçu de l'éditeur, usages, modèles, garanties, import, questions</span></div><em>accueil.html</em></a>
+    <a href="modeles.html"><div><b>Choix du modèle</b><span>Article, rapport, thèse, présentation ; un clic ouvre l'éditeur</span></div><em>modeles.html</em></a>
+    <a href="tableau-visiteur.html"><div><b>Tableau de bord visiteur</b><span>Bandeau « sans compte », « Garder mes fichiers », jours restants</span></div><em>tableau-visiteur.html</em></a>
+    <a href="inscription.html"><div><b>Inscription</b><span>Une étape : adresse e-mail et mot de passe ; connexion dans le même écran</span></div><em>inscription.html</em></a>
+    <a href="tableau-compte.html"><div><b>Tableau de bord avec compte</b><span>Projets, recherche, filtres, nouveau document</span></div><em>tableau-compte.html</em></a>
+  </nav>
+</main>
+<footer class="pied"><div class="cadre"><div><p>TexLib, fondé sur Overleaf Community Edition (AGPL v3) ; projet indépendant d'Overleaf.</p></div><div></div>
+  <div class="affichage"><span>Affichage</span>
+    <div class="groupe" role="group" aria-label="Taille du texte"><button class="outil" data-taille="-1" aria-label="Réduire le texte">A−</button><button class="outil" data-taille="0" aria-label="Taille normale">100 %</button><button class="outil" data-taille="1" aria-label="Agrandir le texte">A+</button></div>
+    <div class="groupe"><button class="outil" data-theme-bascule aria-pressed="false">Nuit</button></div>
+  </div></div></footer>
+<script src="texlib.js"></script>
+</body>
+</html>

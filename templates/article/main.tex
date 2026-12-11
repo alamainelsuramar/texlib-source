@@ -1,0 +1,51 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage[style=numeric,backend=biber]{biblatex}
+\addbibresource{references.bib}
+
+\title{Titre de l'article}
+\author{Prénom Nom \\ \small Laboratoire, établissement}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Résumé en quelques lignes : la question, la méthode, le résultat principal.
+\end{abstract}
+
+\section{Introduction}
+Écrivez ici. Une citation s'écrit ainsi~\cite{knuth1984}.
+
+\section{Méthode}
+Une équation numérotée :
+\begin{equation}
+  E = m c^2
+  \label{eq:energie}
+\end{equation}
+On y renvoie par l'équation~\eqref{eq:energie}.
+
+\section{Résultats}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lrr}
+    \hline
+    Essai & Valeur & Écart \\
+    \hline
+    A & 1,0 & 0,1 \\
+    B & 2,0 & 0,2 \\
+    \hline
+  \end{tabular}
+  \caption{Un tableau d'exemple.}
+\end{table}
+
+\section{Conclusion}
+Ce que l'on retient.
+
+\printbibliography
+\end{document}

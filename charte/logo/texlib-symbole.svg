@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="TexLib">
+  <!-- Trois boîtes TeX sur la ligne de base, reliées par de la colle ; la boîte du milieu descend, comme le E de TeX -->
+  <rect x="5.5" y="11.5" width="11" height="20" fill="none" stroke="#1F5FFF" stroke-width="2"/>
+  <rect x="18.5" y="19.5" width="11" height="18" fill="none" stroke="#1F5FFF" stroke-width="2"/>
+  <rect x="31.5" y="11.5" width="11" height="20" fill="none" stroke="#1F5FFF" stroke-width="2"/>
+  <rect x="16.5" y="28" width="2" height="3.5" fill="#FFCF24"/>
+  <rect x="29.5" y="28" width="2" height="3.5" fill="#FFCF24"/>
+  <line x1="2" y1="31.5" x2="46" y2="31.5" stroke="#000000" stroke-width="1.5"/>
+</svg>

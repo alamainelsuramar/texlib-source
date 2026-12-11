@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil, direction B : boîtes et colle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#000000}a:hover{color:#1F5FFF}
+input:focus-visible,a:focus-visible{outline:2px solid #1F5FFF;outline-offset:3px}
+</style>
+</helmet>
+<div style="font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #222222; background: #FFFFFF; line-height: 1.6">
+
+<header style="max-width: 1120px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px">
+<a href="#" style="min-height: 44px; display: flex; align-items: center; font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 24px; text-decoration: none; color: #000000">TexLib</a>
+<nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; font-size: 15px">
+<a href="#modeles" style="padding: 12px 0; text-decoration: none">Modèles</a>
+<a href="#garanties" style="padding: 12px 0; text-decoration: none">Garanties</a>
+<a href="#" style="padding: 12px 0; text-decoration: none">Code source</a>
+<a href="DashboardB.dc.html" style="padding: 12px 0">Se connecter</a>
+</nav>
+</header>
+
+<section style="max-width: 1120px; margin: 0 auto; padding: 40px 32px 88px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 40px; margin-bottom: 44px">
+<label for="source" style="flex-basis: 100%; font-size: 15px; color: #555B66">Modifiez le source : le titre se recompose.</label>
+<div style="flex: 1 1 440px; min-width: 0; display: flex; align-items: center; gap: 4px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 16px; color: #000000">
+<span>\title{</span>
+<input id="source" type="text" maxlength="80" value="{{titre}}" onChange="{{majTitre}}" style="flex: 1; min-width: 0; box-sizing: border-box; height: 46px; padding: 0 6px; border: 0; border-bottom: 1.5px solid #000000; border-radius: 0; background: #F4F6FA; font: inherit; color: #000000">
+<span>}</span>
+</div>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 46px; font-size: 15px; color: #222222">
+<input type="checkbox" checked="{{boites}}" onChange="{{basculer}}" style="width: 20px; height: 20px; margin: 0; accent-color: #1F5FFF">
+Montrer les boîtes (bleu) et la colle (jaune)
+</label>
+</div>
+
+<div style="overflow: hidden; padding: 18px 0 6px">
+<h1 aria-label="{{titre}}" style="margin: 0 0 0 -0.3em; display: flex; flex-wrap: wrap; row-gap: 0.1em; font-family: 'Old Standard TT', Georgia, serif; font-weight: 400; font-size: clamp(40px, 6.2vw, 88px); line-height: 1.14; letter-spacing: -0.01em; color: #000000">
+<sc-for list="{{mots}}" as="w" hint-placeholder-count="8">
+<span style="display: inline-flex; align-items: flex-end">
+<span aria-hidden="true" style="width: 0.3em; height: 0.4em; margin-bottom: 0.3em; background: {{colle}}"></span>
+<span aria-hidden="true" style="border: 1px solid {{trace}}; padding: 0 0.03em">{{w.m}}</span>
+</span>
+</sc-for>
+</h1>
+</div>
+<p style="margin: 14px 0 0; font-size: 14px; color: #555B66">TeX compose chaque page en assemblant des boîtes, séparées par de la colle élastique.</p>
+
+<p style="margin: 44px 0 0; max-width: 620px; font-size: 20px; line-height: 1.55; color: #222222">Un éditeur LaTeX en ligne, libre et gratuit. Ouvrez un document et compilez tout de suite ; créez un compte seulement si vous voulez garder vos fichiers.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 30px">
+<a href="#modeles" style="padding: 14px 28px; background: #FFCF24; border: 1.5px solid #000000; border-radius: 2px; color: #000000; font-weight: 600; font-size: 17px; text-decoration: none">Nouveau document</a>
+<a href="DashboardB.dc.html" style="padding: 12px 0; font-size: 17px; color: #000000">Créer un compte</a>
+</div>
+<p style="margin: 16px 0 0; font-size: 14px; color: #555B66">Aucune inscription. Un document sans compte est conservé 30 jours.</p>
+</section>
+
+<div aria-hidden="true" style="max-width: 1120px; margin: 0 auto; padding: 0 32px"><div style="height: 8px; background: {{colle}}"></div></div>
+
+<section style="max-width: 1120px; margin: 0 auto; padding: 80px 32px">
+<h2 style="margin: 0 0 40px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 400; font-size: 42px; line-height: 1.15; color: #000000">Trois façons de l'utiliser</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 36px 56px">
+<div>
+<h3 style="margin: 0 0 10px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 24px; color: #000000">Sans compte</h3>
+<p style="margin: 0; font-size: 16px">Cliquez sur « Nouveau document », écrivez, compilez, téléchargez le PDF. Rien à remplir.</p>
+</div>
+<div>
+<h3 style="margin: 0 0 10px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 24px; color: #000000">Avec un compte</h3>
+<p style="margin: 0; font-size: 16px">Vos projets sont enregistrés avec leur historique complet. Le compte se crée en une étape, à tout moment, sans rien perdre.</p>
+</div>
+<div>
+<h3 style="margin: 0 0 10px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 24px; color: #000000">À plusieurs</h3>
+<p style="margin: 0; font-size: 16px">Partagez un lien : vos coauteurs écrivent dans le même document, avec commentaires et suivi des modifications.</p>
+</div>
+</div>
+</section>
+
+<div aria-hidden="true" style="max-width: 1120px; margin: 0 auto; padding: 0 32px"><div style="height: 8px; background: {{colle}}"></div></div>
+
+<section id="modeles" style="max-width: 1120px; margin: 0 auto; padding: 80px 32px">
+<h2 style="margin: 0 0 10px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 400; font-size: 42px; line-height: 1.15; color: #000000">Quatre points de départ</h2>
+<p style="margin: 0 0 40px; font-size: 17px">Un clic ouvre l'éditeur avec un document prêt à compiler.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 32px 28px">
+<a href="#" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: #000000">
+<svg aria-hidden="true" viewBox="0 0 200 130" style="width: 100%; background: #F4F6FA"><rect x="70" y="10" width="60" height="110" fill="#FFFFFF" stroke="#000000"></rect><g fill="none" stroke="#1F5FFF"><rect x="82" y="19" width="36" height="8"></rect><rect x="78" y="38" width="20" height="72"></rect><rect x="102" y="38" width="20" height="72"></rect></g><rect x="82" y="29" width="36" height="5" fill="#FFCF24"></rect></svg>
+<span style="font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 22px">Article</span>
+<span style="margin-top: -8px; font-size: 15px; color: #222222">Article scientifique, une ou deux colonnes.</span>
+</a>
+<a href="#" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: #000000">
+<svg aria-hidden="true" viewBox="0 0 200 130" style="width: 100%; background: #F4F6FA"><rect x="70" y="10" width="60" height="110" fill="#FFFFFF" stroke="#000000"></rect><g fill="none" stroke="#1F5FFF"><rect x="80" y="40" width="40" height="10"></rect><rect x="86" y="58" width="28" height="6"></rect><rect x="88" y="102" width="24" height="6"></rect></g><rect x="80" y="52" width="40" height="4" fill="#FFCF24"></rect></svg>
+<span style="font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 22px">Rapport</span>
+<span style="margin-top: -8px; font-size: 15px; color: #222222">Rapport technique ou rapport de stage.</span>
+</a>
+<a href="#" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: #000000">
+<svg aria-hidden="true" viewBox="0 0 200 130" style="width: 100%; background: #F4F6FA"><rect x="70" y="10" width="60" height="110" fill="#FFFFFF" stroke="#000000"></rect><g fill="none" stroke="#1F5FFF"><rect x="78" y="22" width="14" height="14"></rect><rect x="78" y="42" width="44" height="8"></rect><rect x="78" y="60" width="44" height="50"></rect></g><rect x="78" y="52" width="44" height="6" fill="#FFCF24"></rect></svg>
+<span style="font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 22px">Thèse</span>
+<span style="margin-top: -8px; font-size: 15px; color: #222222">Mémoire ou thèse, organisé par chapitres.</span>
+</a>
+<a href="#" style="display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: #000000">
+<svg aria-hidden="true" viewBox="0 0 200 130" style="width: 100%; background: #F4F6FA"><rect x="40" y="25" width="120" height="80" fill="#FFFFFF" stroke="#000000"></rect><g fill="none" stroke="#1F5FFF"><rect x="52" y="35" width="70" height="10"></rect><rect x="52" y="58" width="96" height="7"></rect><rect x="52" y="70" width="96" height="7"></rect><rect x="52" y="82" width="60" height="7"></rect></g><rect x="52" y="47" width="70" height="8" fill="#FFCF24"></rect></svg>
+<span style="font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 22px">Présentation</span>
+<span style="margin-top: -8px; font-size: 15px; color: #222222">Diapositives Beamer, prêtes à projeter.</span>
+</a>
+</div>
+</section>
+
+<div aria-hidden="true" style="max-width: 1120px; margin: 0 auto; padding: 0 32px"><div style="height: 8px; background: {{colle}}"></div></div>
+
+<section id="garanties" style="max-width: 1120px; margin: 0 auto; padding: 80px 32px">
+<h2 style="margin: 0 0 10px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 400; font-size: 42px; line-height: 1.15; color: #000000">Ce que la plateforme garantit</h2>
+<p style="margin: 0 0 44px; max-width: 620px; font-size: 17px">Ouvert à tous, sans rien céder sur la protection de vos documents.</p>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 40px 56px">
+<div>
+<dt style="margin-bottom: 8px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 22px; color: #000000">Compilation cloisonnée</dt>
+<dd style="margin: 0; font-size: 16px">Chaque compilation s'exécute dans un conteneur isolé, limité en durée et en mémoire, sans accès aux projets des autres.</dd>
+</div>
+<div>
+<dt style="margin-bottom: 8px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 22px; color: #000000">Documents privés par défaut</dt>
+<dd style="margin: 0; font-size: 16px">Un projet n'est visible que de vous, tant que vous ne partagez pas son lien.</dd>
+</div>
+<div>
+<dt style="margin-bottom: 8px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 22px; color: #000000">Connexion chiffrée</dt>
+<dd style="margin: 0; font-size: 16px">Tous les échanges avec le serveur passent par HTTPS.</dd>
+</div>
+<div>
+<dt style="margin-bottom: 8px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 22px; color: #000000">Code source ouvert</dt>
+<dd style="margin: 0; font-size: 16px">Le logiciel est publié sous licence AGPL v3 : chacun peut vérifier ce qu'il fait.</dd>
+</div>
+<div>
+<dt style="margin-bottom: 8px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 22px; color: #000000">Sauvegardes automatiques</dt>
+<dd style="margin: 0; font-size: 16px">Les projets des comptes sont sauvegardés [FRÉQUENCE DES SAUVEGARDES].</dd>
+</div>
+<div>
+<dt style="margin-bottom: 8px; font-family: 'Old Standard TT', Georgia, serif; font-weight: 700; font-size: 22px; color: #000000">Vos données restent les vôtres</dt>
+<dd style="margin: 0; font-size: 16px">Export complet en un clic. Les documents sans compte sont supprimés au bout de 30 jours. Hébergement : [LIEU D'HÉBERGEMENT].</dd>
+</div>
+</dl>
+</section>
+
+<footer style="border-top: 1.5px solid #000000">
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 40px; font-size: 14px; color: #555B66">
+<p style="margin: 0; flex: 1 1 340px; min-width: 0">Un outil libre pour la science ouverte. Fondé sur Overleaf Community Edition (licence AGPL v3), projet indépendant d'Overleaf.</p>
+<nav aria-label="Liens de pied de page" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px">
+<a href="#" style="padding: 12px 0">Conditions d'utilisation</a>
+<a href="#" style="padding: 12px 0">Données personnelles</a>
+<a href="#" style="padding: 12px 0">Code source</a>
+<a href="#" style="padding: 12px 0">Contact</a>
+</nav>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":2700}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { titre: 'Écrire en LaTeX, sans abonnement et sans compte.', boites: true };
+}
+renderVals() {
+var titre = this.state.titre, boites = this.state.boites;
+return {
+titre: titre,
+boites: boites,
+mots: titre.trim().split(/\s+/).filter(Boolean).map(function (m) { return { m: m }; }),
+trace: boites ? '#1F5FFF' : 'transparent',
+colle: boites ? '#FFCF24' : 'transparent',
+majTitre: (e) => this.setState({ titre: e.target.value }),
+basculer: () => this.setState({ boites: !this.state.boites })
+};
+}
+}
+</script>
+</body>
+</html>

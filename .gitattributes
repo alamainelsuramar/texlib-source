@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.svg text eol=lf
+
+# Hors du code publié (archive du site et dépôt public) : notes privées d'exploitation.
+docs/PASSATION.md export-ignore
+deploy/poste/ export-ignore
+CLAUDE.md export-ignore

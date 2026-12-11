@@ -1,0 +1,67 @@
+# Proxy HTTPS de TexLib (nginx sur l'hôte), devant l'instance qui écoute sur 127.0.0.1:8080.
+# Installation : remplacer EXEMPLE.FR par le domaine (décision humaine), obtenir le certificat
+# (par exemple certbot --nginx), copier ce fichier dans /etc/nginx/conf.d/texlib.conf, puis nginx -t.
+
+# Limites par adresse IP (en plus des limites applicatives du module texlib).
+limit_req_zone $binary_remote_addr zone=texlib_pages:10m rate=20r/s;
+limit_req_zone $binary_remote_addr zone=texlib_comptes:10m rate=10r/m;
+limit_req_zone $binary_remote_addr zone=texlib_compil:10m rate=30r/m;
+limit_conn_zone $binary_remote_addr zone=texlib_conn:10m;
+limit_req_status 429;
+limit_conn_status 429;
+
+map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+server {
+  listen 80;
+  listen [::]:80;
+  server_name EXEMPLE.FR;
+  location /.well-known/acme-challenge/ { root /var/www/html; }
+  location / { return 301 https://$host$request_uri; }
+}
+
+server {
+  listen 443 ssl http2;   # syntaxe compatible nginx 1.24 (Ubuntu 24.04)
+  listen [::]:443 ssl http2;
+  server_name EXEMPLE.FR;
+
+  ssl_certificate     /etc/letsencrypt/live/EXEMPLE.FR/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/EXEMPLE.FR/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  ssl_prefer_server_ciphers off;
+  ssl_session_cache shared:texlib_ssl:10m;
+  ssl_session_tickets off;
+
+  add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header Referrer-Policy strict-origin-when-cross-origin always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+
+  server_tokens off;
+  client_max_body_size 50m;   # import d'archives .zip
+  limit_conn texlib_conn 40;
+
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto https;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection $connection_upgrade;
+  proxy_read_timeout 10m;     # compilations longues et websockets
+  proxy_send_timeout 10m;
+
+  # Création de sessions visiteur, inscription, connexion : quelques essais par minute.
+  location ~ ^/(visiteur/nouveau|inscription|login|register|user/password) {
+    limit_req zone=texlib_comptes burst=5 nodelay;
+    proxy_pass http://127.0.0.1:8080;
+  }
+  location ~ ^/project/[^/]+/compile {
+    limit_req zone=texlib_compil burst=10 nodelay;
+    proxy_pass http://127.0.0.1:8080;
+  }
+  location / {
+    limit_req zone=texlib_pages burst=60 nodelay;
+    proxy_pass http://127.0.0.1:8080;
+  }
+}

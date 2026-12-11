@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="jour">
+<head>
+<meta charset="utf-8">
+<meta name="texlib-csrf" content="{{csrf}}">
+<meta name="texlib-session" content="{{session}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes documents — TexLib</title>
+<link rel="icon" href="/texlib/static/texlib-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/texlib/static/texlib.css">
+<style>.erreur { margin: 12px 0 0; color: #B42318; } [data-theme="nuit"] .erreur { color: #FF8A80; } .erreur:empty { display: none; }
+.actions-doc button { font: inherit; }
+</style>
+</head>
+<body>
+<header class="entete">
+  <div class="cadre">
+    <a class="marque" href="/accueil" aria-label="TexLib, accueil"><svg aria-hidden="true"><use href="#symbole"/></svg><span class="mot" aria-hidden="true">T<span class="e">e</span>xLib</span></a>
+    <span class="etat" id="etat-session" hidden>Session sans compte</span>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="/tableau" aria-current="page">Mes documents</a>
+      <a href="/modeles">Modèles</a>
+      <a href="/inscription#connexion">Se connecter</a>
+    </nav>
+  </div>
+</header>
+
+<main class="cadre">
+  <div class="bandeau-visiteur apparait" role="region" aria-label="Session sans compte" id="bandeau" hidden>
+    <div>
+      <p><b>Vous travaillez sans compte.</b></p>
+      <p>Vos documents restent accessibles depuis ce navigateur pendant 30 jours après votre dernière visite. Si vous effacez ses cookies, vous en perdez l'accès. Créez un compte pour les garder, sans rien perdre.</p>
+    </div>
+    <a class="btn btn-principal btn-grand" href="/inscription">Garder mes fichiers</a>
+  </div>
+  <div class="tb-tete apparait">
+    <div><p class="surtitre" id="surtitre" hidden>Compte</p><h1 id="titre-liste">Mes documents</h1></div>
+    <div class="tb-outils">
+      <div class="recherche"><label class="sr" for="r">Rechercher un document</label><input id="r" type="search" placeholder="Rechercher un document"></div>
+      <a class="btn btn-principal" href="/modeles">Nouveau document</a>
+    </div>
+  </div>
+  <div class="cote-a-cote" id="cote">
+    <div class="apparait">
+      <nav class="filtres" aria-label="Filtrer les projets" id="filtres" hidden>
+        <a href="#tous" data-filtre="tous" aria-current="page">Tous<span data-nb="tous">0</span></a>
+        <a href="#miens" data-filtre="miens">Les miens<span data-nb="miens">0</span></a>
+        <a href="#partages" data-filtre="partages">Partagés avec moi<span data-nb="partages">0</span></a>
+        <a href="#archives" data-filtre="archives">Archivés<span data-nb="archives">0</span></a>
+      </nav>
+      <table class="liste-docs">
+        <caption class="sr">Documents</caption>
+        <thead><tr><th scope="col">Document</th><th scope="col" class="col-type">Propriétaire</th><th scope="col" class="col-date">Modifié</th><th scope="col" id="col-jours" hidden>Gardé encore</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+        <tbody id="docs"><tr><td colspan="5" class="discret">Chargement…</td></tr></tbody>
+      </table>
+      <p class="discret" id="vide-liste" hidden>Aucun document pour l'instant. <a href="/modeles">Choisissez un modèle</a> pour commencer.</p>
+      <p class="erreur" role="alert" id="erreur-liste"></p>
+      <div class="pied-liste">
+        <span id="compte-docs"></span>
+        <span><button type="button" class="lien" id="importer-bouton" style="background:none;border:0;padding:0;cursor:pointer">Importer un .zip</button><input id="importer" type="file" accept=".zip,application/zip" hidden></span>
+      </div>
+      <p class="discret" id="note-partage" hidden>Partager un document demande un compte.</p>
+    </div>
+    <aside class="encart apparait" aria-label="Votre compte" id="encart" hidden>
+      <h2>Votre compte</h2>
+      <p>Vos projets sont gardés sans limite de durée, avec leur historique complet.</p>
+      <dl><dt>Projets</dt><dd data-nb-projets>0</dd></dl>
+      <p style="margin:20px 0 0"><a class="lien" href="/user/settings">Réglages, export et suppression du compte</a></p>
+    </aside>
+  </div>
+</main>
+
+<!--don-->
+<aside class="don-bandeau" aria-label="Soutenir TexLib">
+  <div class="cadre">
+    <svg class="don-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V15"/><path d="M16 17c0-5 3.5-8 9-8 0 5.5-3.5 8-9 8z"/><path d="M16 21c0-4-3-6.5-7.5-6.5 0 4.5 3 6.5 7.5 6.5z"/><path d="M9 29h14"/></svg>
+    <p><strong>Un projet autoporté.</strong> TexLib est gratuit et sans publicité ; votre soutien permettra de le pérenniser.</p>
+    <a class="btn btn-second" href="{{don}}" target="_blank" rel="noopener">Faire un don</a>
+  </div>
+</aside>
+<!--/don-->
+<footer class="pied">
+  <div class="cadre">
+    <div><p>Compilation cloisonnée, documents privés par défaut.</p><p>TexLib, fondé sur Overleaf Community Edition (AGPL v3) ; projet indépendant d'Overleaf.</p></div>
+    <ul><li><a href="/conditions">Conditions d'utilisation</a></li><li><a href="/donnees">Données personnelles</a></li><li><a href="{{source}}">Code source</a></li></ul>
+  </div>
+</footer>
+<script src="/texlib/static/texlib-langue.js"></script>
+<script src="/texlib/static/texlib.js"></script>
+<script src="/texlib/static/texlib-app.js"></script>
+</body>
+</html>

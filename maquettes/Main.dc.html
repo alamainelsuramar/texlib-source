@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil de l'éditeur LaTexLib</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F1B2D;text-decoration:none}a:hover{color:#1D4ED8}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0F1B2D; background: #FBFCFD; line-height: 1.55">
+
+<header style="border-bottom: 1px solid #E3E8EF">
+<div style="max-width: 1120px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px">
+<a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-family: 'Source Serif 4', Georgia, serif; font-size: 22px; font-weight: 600; color: #0F1B2D">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="18" height="22" rx="2"></rect><path d="M10 10h8M10 14h8M10 18h5"></path></svg>
+TexLib</a>
+<nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; font-size: 15px; font-weight: 500">
+<a href="#modeles" style="padding: 12px 6px">Modèles</a>
+<a href="#securite" style="padding: 12px 6px">Sécurité</a>
+<a href="#" style="padding: 12px 6px">Code source</a>
+<a href="Dashboard.dc.html" style="padding: 12px 6px">Se connecter</a>
+<a href="Dashboard.dc.html" style="padding: 11px 18px; border: 1px solid #0F1B2D; border-radius: 8px; color: #0F1B2D">Créer un compte</a>
+</nav>
+</div>
+</header>
+
+<section style="max-width: 1120px; margin: 0 auto; padding: 72px 32px 80px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #4B5768">Libre · Gratuit · Science ouverte</p>
+<h1 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.1; letter-spacing: -0.01em">Écrivez en LaTeX, sans abonnement et sans compte.</h1>
+<p style="margin: 0; font-size: 18px; color: #3A4556">Un éditeur LaTeX en ligne, ouvert à tous. Ouvrez un document et compilez tout de suite. Créez un compte seulement si vous voulez garder vos fichiers.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
+<a href="#modeles" style="padding: 13px 24px; border-radius: 8px; background: {{accent}}; color: #FFFFFF; font-weight: 600; font-size: 16px">Nouveau document</a>
+<a href="Dashboard.dc.html" style="padding: 12px 24px; border-radius: 8px; border: 1px solid #B8C2D0; color: #0F1B2D; font-weight: 600; font-size: 16px">Créer un compte</a>
+</div>
+<p style="margin: 0; font-size: 14px; color: #4B5768">Aucune inscription requise. Un document invité est conservé 30 jours.</p>
+</div>
+
+<div aria-hidden="true" style="flex: 1.25 1 460px; min-width: 0; border: 1px solid #D5DCE6; border-radius: 12px; overflow: hidden; background: #FFFFFF; box-shadow: 0 18px 40px rgba(15, 27, 45, 0.10)">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid #E3E8EF; font-size: 13px; color: #4B5768">
+<span>article.tex</span>
+<span style="padding: 4px 12px; border-radius: 6px; background: #E7F5EF; color: #0B6B4F; font-weight: 600">Compilé</span>
+</div>
+<div style="display: flex; flex-wrap: wrap">
+<pre style="flex: 1 1 250px; min-width: 0; margin: 0; padding: 20px; background: #0F1B2D; color: #D7E0EC; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere"><span style="color: #8AB4FF">\documentclass</span>{article}
+<span style="color: #8AB4FF">\usepackage</span>[french]{babel}
+<span style="color: #8AB4FF">\title</span>{Mon premier article}
+
+<span style="color: #8AB4FF">\begin</span>{document}
+<span style="color: #8AB4FF">\maketitle</span>
+<span style="color: #8AB4FF">\section</span>{Introduction}
+L'aire sous la courbe vaut
+\[ <span style="color: #7FD6B4">\int_0^1 x^2\,dx = \frac{1}{3}</span> \]
+<span style="color: #8AB4FF">\end</span>{document}</pre>
+<div style="flex: 1 1 220px; min-width: 0; padding: 20px; background: #EEF1F5">
+<div style="background: #FFFFFF; padding: 28px 24px 36px; box-shadow: 0 1px 4px rgba(15, 27, 45, 0.16); font-family: 'Source Serif 4', Georgia, serif; color: #1A1A1A">
+<div style="text-align: center; font-size: 17px; font-weight: 600; margin-bottom: 22px">Mon premier article</div>
+<div style="font-size: 13px; font-weight: 600; margin-bottom: 8px">1 Introduction</div>
+<div style="font-size: 11.5px">L'aire sous la courbe vaut</div>
+<div style="text-align: center; font-size: 15px; font-style: italic; margin-top: 14px">∫<sub>0</sub><sup>1</sup> x<sup>2</sup> dx = 1/3</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section style="background: #F3F6FA; border-top: 1px solid #E3E8EF; border-bottom: 1px solid #E3E8EF">
+<div style="max-width: 1120px; margin: 0 auto; padding: 72px 32px">
+<h2 style="margin: 0 0 36px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 32px; line-height: 1.2">Trois façons de l'utiliser</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 1 1 260px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 28px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; color: {{accent}}">01</div>
+<h3 style="margin: 10px 0 8px; font-size: 19px; font-weight: 600">Sans compte</h3>
+<p style="margin: 0; font-size: 15px; color: #3A4556">Cliquez sur « Nouveau document », écrivez, compilez, téléchargez le PDF. Rien à remplir.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 28px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; color: {{accent}}">02</div>
+<h3 style="margin: 10px 0 8px; font-size: 19px; font-weight: 600">Avec un compte</h3>
+<p style="margin: 0; font-size: 15px; color: #3A4556">Vos projets sont enregistrés avec leur historique complet. Création en une étape, à tout moment, sans rien perdre.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px; padding: 28px">
+<div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; color: {{accent}}">03</div>
+<h3 style="margin: 10px 0 8px; font-size: 19px; font-weight: 600">À plusieurs</h3>
+<p style="margin: 0; font-size: 15px; color: #3A4556">Partagez un lien : vos coauteurs écrivent dans le même document, avec commentaires et suivi des modifications.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="modeles" style="max-width: 1120px; margin: 0 auto; padding: 72px 32px">
+<h2 style="margin: 0 0 8px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 32px; line-height: 1.2">Commencez par un modèle</h2>
+<p style="margin: 0 0 36px; font-size: 16px; color: #3A4556">Un clic ouvre l'éditeur avec un document prêt à compiler.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<sc-for list="{{modeles}}" as="m" hint-placeholder-count="4">
+<a href="#" style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid #D5DCE6; border-radius: 12px; background: #FFFFFF; color: #0F1B2D">
+<svg aria-hidden="true" viewBox="0 0 200 120" style="width: 100%; background: #F3F6FA; border-radius: 8px"><rect x="{{m.x}}" y="{{m.y}}" width="{{m.w}}" height="{{m.h}}" fill="#FFFFFF" stroke="#B8C2D0"></rect><path d="{{m.lines}}" stroke="#8D99AA" stroke-width="3" stroke-linecap="round"></path></svg>
+<span style="font-size: 17px; font-weight: 600">{{m.nom}}</span>
+<span style="font-size: 14px; color: #4B5768; margin-top: -8px">{{m.desc}}</span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section id="securite" style="background: #0F1B2D; color: #FFFFFF">
+<div style="max-width: 1120px; margin: 0 auto; padding: 80px 32px">
+<h2 style="margin: 0 0 10px; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 32px; line-height: 1.2">Ce que la plateforme garantit</h2>
+<p style="margin: 0 0 40px; font-size: 17px; color: #C5D0DF; max-width: 640px">Ouvert à tous, sans rien céder sur la protection de vos documents.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<sc-for list="{{garanties}}" as="g" hint-placeholder-count="6">
+<div style="flex: 1 1 300px; min-width: 0; border: 1px solid #2B3B54; border-radius: 12px; padding: 26px; background: #14233A">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8AB4FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{g.icone}}"></path></svg>
+<h3 style="margin: 14px 0 8px; font-size: 18px; font-weight: 600">{{g.titre}}</h3>
+<p style="margin: 0; font-size: 15px; color: #C5D0DF">{{g.texte}}</p>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<footer style="max-width: 1120px; margin: 0 auto; padding: 40px 32px 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px 40px; font-size: 14px; color: #4B5768">
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; font-weight: 600; color: #0F1B2D">TexLib</div>
+<p style="margin: 6px 0 0">Un outil libre pour la science ouverte. Fondé sur Overleaf Community Edition (licence AGPL v3), projet indépendant d'Overleaf.</p>
+</div>
+<nav aria-label="Liens de pied de page" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px">
+<a href="#" style="padding: 12px 0">Conditions d'utilisation</a>
+<a href="#" style="padding: 12px 0">Données personnelles</a>
+<a href="#" style="padding: 12px 0">Code source</a>
+<a href="#" style="padding: 12px 0">Contact</a>
+</nav>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1D4ED8","options":["#1D4ED8","#0B6B4F","#7A1F3D"]},"$preview":{"width":1360,"height":2640}}'>
+class Component extends DCLogic {
+renderVals() {
+var page = 'M80 30h40M72 46h56M72 56h56M72 66h56M72 76h40M72 92h56';
+return {
+accent: this.props.accent ?? '#1D4ED8',
+modeles: [
+{ nom: 'Article', desc: 'Article scientifique, une ou deux colonnes.', x: 60, y: 12, w: 80, h: 96, lines: page },
+{ nom: 'Rapport', desc: 'Rapport technique ou rapport de stage.', x: 60, y: 12, w: 80, h: 96, lines: 'M76 44h48M84 54h32M72 84h56M72 94h36' },
+{ nom: 'Thèse', desc: 'Mémoire ou thèse, organisé par chapitres.', x: 60, y: 12, w: 80, h: 96, lines: 'M72 34h30M72 50h56M72 60h56M72 70h56M72 80h56M72 90h44' },
+{ nom: 'Présentation', desc: 'Diapositives Beamer, prêtes à projeter.', x: 36, y: 24, w: 128, h: 72, lines: 'M52 42h60M52 58h96M52 68h96M52 78h64' }
+],
+garanties: [
+{ titre: 'Compilation cloisonnée', texte: 'Chaque compilation s’exécute dans un conteneur isolé, limité en durée et en mémoire, sans accès aux projets des autres.', icone: 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10' },
+{ titre: 'Documents privés par défaut', texte: 'Un projet n’est visible que de vous, tant que vous ne partagez pas son lien.', icone: 'M6 11h12v9H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11' },
+{ titre: 'Connexion chiffrée', texte: 'Tous les échanges avec le serveur passent par HTTPS.', icone: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6zM9 12l2.200 2.200L15.500 10' },
+{ titre: 'Code source ouvert', texte: 'Le logiciel est publié sous licence AGPL v3 : chacun peut vérifier ce qu’il fait.', icone: 'M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14' },
+{ titre: 'Sauvegardes automatiques', texte: 'Les projets des comptes sont sauvegardés [FRÉQUENCE DES SAUVEGARDES].', icone: 'M4 12a8 8 0 1 0 2.500-5.800M4 5v4h4M12 8v4l3 2' },
+{ titre: 'Vos données restent les vôtres', texte: 'Export complet en un clic. Les documents invités sont supprimés au bout de 30 jours. Hébergement : [LIEU D’HÉBERGEMENT].', icone: 'M12 4v11M8 11l4 4 4-4M5 20h14' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

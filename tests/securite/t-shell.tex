@@ -1,0 +1,9 @@
+\documentclass{article}
+\begin{document}
+\typeout{RESULT shellescape=\the\pdfshellescape}
+\immediate\write18{id > sortie.txt}
+\immediate\write18{curl -s -m 5 https://example.com > net.txt}
+\newread\f\immediate\openin\f=sortie.txt
+\ifeof\f\typeout{RESULT write18 id : bloque}\else\read\f to\l\typeout{LEAK write18 id : \detokenize\expandafter{\l}}\fi
+x
+\end{document}

@@ -1,0 +1,44 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usetheme{default}
+\usecolortheme{dove}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\title{Title of the presentation}
+\author{First Name Last Name}
+\institute{Institution}
+\date{\today}
+
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+\section{Background}
+\begin{frame}{Background}
+  \begin{itemize}
+    \item First point
+    \pause
+    \item Second point, which appears next
+  \end{itemize}
+  \note{Speaker notes: what to say on this slide.}
+\end{frame}
+
+\section{Results}
+\begin{frame}{Results}
+  \begin{columns}
+    \column{0.5\textwidth} Text on the left.
+    \column{0.5\textwidth} \[ \int_0^1 x^2\,dx = \frac{1}{3} \]
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Conclusion}
+  Thank you for your attention.
+\end{frame}
+\end{document}

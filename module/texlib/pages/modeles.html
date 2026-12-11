@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="jour">
+<head>
+<meta charset="utf-8">
+<meta name="texlib-csrf" content="{{csrf}}">
+<meta name="texlib-session" content="{{session}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choisir un modèle — TexLib</title>
+<link rel="icon" href="/texlib/static/texlib-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/texlib/static/texlib.css">
+<style>
+.tete { padding: 64px 0 40px; display: grid; grid-template-columns: 1fr 360px; gap: 32px 64px; align-items: end; border-bottom: 1px solid var(--filet); }
+.tete p { margin: 16px 0 0; }
+.recherche { position: relative; }
+.recherche label { display: block; font: 500 .875rem var(--sans); color: var(--titre); margin-bottom: 6px; }
+.choix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 48px; border-top: 1px solid var(--titre); }
+.carte-modele { display: flex; flex-direction: column; padding: 28px 24px 28px 0; text-align: left; background: none; border: 0; border-right: 1px solid var(--filet); font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
+.carte-modele + .carte-modele { padding-left: 24px; }
+.carte-modele:last-child { border-right: 0; }
+.carte-modele .vignette { background: var(--aplat); display: flex; align-items: center; justify-content: center; height: 260px; position: relative; transition: background .2s; }
+.carte-modele .vignette .page-trait { width: 62%; transition: transform .25s; }
+.carte-modele .vignette .page-trait.diapo { width: 88%; }
+.carte-modele:hover .vignette .page-trait { transform: translateY(-4px); }
+.carte-modele:hover h2 { color: var(--boite); }
+.carte-modele h2 { font: 700 1.375rem/1.2 var(--serif); margin: 20px 0 6px; transition: color .2s; }
+.carte-modele p { margin: 0; font-size: .9375rem; color: var(--texte); }
+.carte-modele dl { margin: 16px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: .8125rem; }
+.carte-modele dt { font: 500 .75rem var(--mono); color: var(--second); text-transform: uppercase; letter-spacing: .06em; }
+.carte-modele dd { margin: 0; color: var(--texte); font-family: var(--mono); font-size: .8125rem; }
+.carte-modele .ouvrir { margin-top: 20px; font-weight: 600; font-size: .9375rem; color: var(--titre); display: inline-flex; gap: 8px; align-items: center; }
+.carte-modele .ouvrir::after { content: ""; width: 18px; height: 1.5px; background: currentColor; transition: width .2s; }
+.carte-modele:hover .ouvrir::after { width: 28px; }
+.vide { margin-top: 24px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; background: var(--aplat); border-left: 2px solid var(--boite); padding: 20px 24px; }
+.vide p { margin: 0; }
+.note { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; font-size: .9375rem; }
+.note div { border-top: 1px solid var(--filet); padding-top: 16px; }
+.note b { display: block; font: 700 1rem var(--serif); color: var(--titre); margin-bottom: 4px; }
+.aucun { display: none; margin-top: 32px; color: var(--second); }
+@media (max-width: 960px) {
+  .tete { grid-template-columns: 1fr; }
+  .choix { grid-template-columns: 1fr 1fr; border-top: 0; }
+  .carte-modele, .carte-modele + .carte-modele { padding: 24px 0; border-right: 0; border-top: 1px solid var(--filet); }
+  .choix .carte-modele:nth-child(odd) { padding-right: 12px; }
+  .choix .carte-modele:nth-child(even) { padding-left: 12px; }
+  .note { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .choix { grid-template-columns: 1fr; }
+  .choix .carte-modele:nth-child(n) { padding-left: 0; padding-right: 0; }
+  .vide { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="entete">
+  <div class="cadre">
+    <a class="marque" href="/accueil" aria-label="TexLib, accueil"><svg aria-hidden="true"><use href="#symbole"/></svg><span class="mot" aria-hidden="true">T<span class="e">e</span>xLib</span></a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="/modeles" aria-current="page">Modèles</a>
+      <a href="/tableau">Mes documents</a>
+      <a href="/inscription#connexion">Se connecter</a>
+    </nav>
+  </div>
+</header>
+
+<main class="cadre">
+  <div class="tete apparait">
+    <div>
+      <p class="surtitre">Nouveau document</p>
+      <h1>Par quoi commencer ?</h1>
+      <p class="chapeau">Un clic ouvre l'éditeur avec un document prêt à compiler. Aucun compte n'est demandé.</p>
+    </div>
+    <div class="recherche">
+      <label for="filtre">Filtrer les modèles</label>
+      <input id="filtre" type="search" placeholder="article, thèse, beamer…" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="choix apparait" id="choix">
+    <a class="carte-modele" href="/visiteur/nouveau?modele=article" data-modele="article" data-mots="article scientifique colonnes revue">
+      <div class="vignette" aria-hidden="true"><div class="page-trait"><i class="t"></i><i class="st"></i><i class="c"></i><i class="col"><b></b><b></b></i><i></i></div></div>
+      <h2>Article</h2>
+      <p>Article scientifique, une ou deux colonnes, avec résumé et bibliographie.</p>
+      <dl><dt>Classe</dt><dd>article</dd><dt>Moteur</dt><dd>pdfLaTeX</dd><dt>Biblio</dt><dd>biblatex</dd></dl>
+      <span class="ouvrir">Ouvrir dans l'éditeur</span>
+    </a>
+    <a class="carte-modele" href="/visiteur/nouveau?modele=rapport" data-modele="rapport" data-mots="rapport technique stage">
+      <div class="vignette" aria-hidden="true"><div class="page-trait"><i class="t"></i><i class="p"></i><i class="c"></i><i></i><i></i></div></div>
+      <h2>Rapport</h2>
+      <p>Rapport technique ou rapport de stage, page de garde et table des matières.</p>
+      <dl><dt>Classe</dt><dd>report</dd><dt>Moteur</dt><dd>pdfLaTeX</dd><dt>Plan</dt><dd>chapitres</dd></dl>
+      <span class="ouvrir">Ouvrir dans l'éditeur</span>
+    </a>
+    <a class="carte-modele" href="/visiteur/nouveau?modele=these" data-modele="these" data-mots="thèse these mémoire memoire chapitres doctorat">
+      <div class="vignette" aria-hidden="true"><div class="page-trait"><i class="t" style="height:14%;margin-top:10%"></i><i class="c" style="align-self:center"></i><i class="st"></i></div></div>
+      <h2>Thèse</h2>
+      <p>Mémoire ou thèse, un fichier par chapitre, prêt pour un long document.</p>
+      <dl><dt>Classe</dt><dd>book</dd><dt>Moteur</dt><dd>pdfLaTeX</dd><dt>Fichiers</dt><dd>un par chapitre</dd></dl>
+      <span class="ouvrir">Ouvrir dans l'éditeur</span>
+    </a>
+    <a class="carte-modele" href="/visiteur/nouveau?modele=presentation" data-modele="presentation" data-mots="présentation presentation beamer diapositives soutenance">
+      <div class="vignette" aria-hidden="true"><div class="page-trait diapo"><i class="t"></i><i class="p" style="height:44%"></i><i class="c"></i></div></div>
+      <h2>Présentation</h2>
+      <p>Diapositives Beamer sobres, prêtes à projeter, avec notes de l'orateur.</p>
+      <dl><dt>Classe</dt><dd>beamer</dd><dt>Moteur</dt><dd>pdfLaTeX</dd><dt>Format</dt><dd>16:9</dd></dl>
+      <span class="ouvrir">Ouvrir dans l'éditeur</span>
+    </a>
+  </div>
+  <p class="aucun" id="aucun" role="status">Aucun modèle ne correspond. Essayez « article » ou partez d'un document vide.</p>
+
+  <div class="vide apparait">
+    <p><b>Plutôt une page blanche, ou un projet existant ?</b> Partez d'un document vide, ou importez une archive <code>.zip</code>.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-second" href="/visiteur/nouveau?modele=vide" data-modele="vide">Document vide</a><a class="btn btn-second" href="/tableau#importer">Importer un .zip</a></div>
+  </div>
+
+  <div class="note apparait">
+    <div><b>Sans compte</b>Le document est gardé 30 jours dans ce navigateur.</div>
+    <div><b>Compilation isolée</b>TeX Live complet, sans réseau ni commandes système.</div>
+    <div><b>Modifiable</b>Chaque modèle est un point de départ : tout se change.</div>
+  </div>
+<form id="f-nouveau" method="post" action="/visiteur/nouveau" hidden><input type="hidden" name="_csrf" value="{{csrf}}"><input type="hidden" name="modele" value=""><input type="text" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true"></form>
+</main>
+
+<!--don-->
+<aside class="don-bandeau" aria-label="Soutenir TexLib">
+  <div class="cadre">
+    <svg class="don-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V15"/><path d="M16 17c0-5 3.5-8 9-8 0 5.5-3.5 8-9 8z"/><path d="M16 21c0-4-3-6.5-7.5-6.5 0 4.5 3 6.5 7.5 6.5z"/><path d="M9 29h14"/></svg>
+    <p><strong>Un projet autoporté.</strong> TexLib est gratuit et sans publicité ; votre soutien permettra de le pérenniser.</p>
+    <a class="btn btn-second" href="{{don}}" target="_blank" rel="noopener">Faire un don</a>
+  </div>
+</aside>
+<!--/don-->
+<footer class="pied">
+  <div class="cadre">
+    <div><p>TexLib est un outil libre, fondé sur Overleaf Community Edition et sa version étendue (licence AGPL v3) ; projet indépendant d'Overleaf.</p></div>
+    <ul><li><a href="/conditions">Conditions d'utilisation</a></li><li><a href="/donnees">Données personnelles</a></li><li><a href="{{source}}">Code source</a></li></ul>
+  </div>
+</footer>
+<script src="/texlib/static/texlib-langue.js"></script>
+<script src="/texlib/static/texlib.js"></script>
+<script src="/texlib/static/texlib-app.js"></script>
+<script>
+(function () {
+  var f = document.getElementById('filtre'), cartes = document.querySelectorAll('.carte-modele'), aucun = document.getElementById('aucun');
+  f.addEventListener('input', function () {
+    var q = f.value.trim().toLowerCase(), n = 0;
+    cartes.forEach(function (c) {
+      var ok = !q || (c.dataset.mots + ' ' + c.textContent).toLowerCase().indexOf(q) >= 0;
+      c.style.display = ok ? '' : 'none'; if (ok) n++;
+    });
+    aucun.style.display = n ? 'none' : 'block';
+  });
+})();
+</script>
+</body>
+</html>

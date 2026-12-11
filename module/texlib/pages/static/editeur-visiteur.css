@@ -1,0 +1,2 @@
+/* Visiteur : le partage demande un compte (le serveur le refuse de toute façon). */
+.ide-redesign-toolbar-actions-wrapper .ide-redesign-toolbar-button-container:has(> .btn-primary) { display: none !important; }

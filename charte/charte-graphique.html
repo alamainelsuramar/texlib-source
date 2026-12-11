@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="jour">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TexLib — charte graphique</title>
+<link rel="icon" href="logo/texlib-favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fond: #FFFFFF; --aplat: #F4F6FA; --titre: #000000; --texte: #222222; --second: #555B66;
+  --filet: #D9DDE5; --boite: #1F5FFF; --colle: #FFCF24; --bord-bouton: #000000; --encre-bouton: #000000;
+  --base: #000000;
+  --echelle: 1;
+  --serif: "Old Standard TT", "Latin Modern Roman", Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+[data-theme="nuit"] {
+  --fond: #0E1116; --aplat: #161B23; --titre: #F2F3F5; --texte: #D7DAE0; --second: #9AA2AF;
+  --filet: #2A313C; --boite: #7FA2FF; --colle: #FFCF24; --bord-bouton: #FFCF24; --encre-bouton: #000000;
+  --base: #F2F3F5;
+}
+* { box-sizing: border-box; }
+html { font-size: calc(16px * var(--echelle)); }
+body { overflow-x: hidden; margin: 0; background: var(--fond); color: var(--texte); font: 400 1rem/1.6 var(--sans); transition: background .25s, color .25s; }
+a { color: var(--boite); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--boite); outline-offset: 3px; }
+
+.barre { position: sticky; top: 0; z-index: 5; background: var(--fond); border-bottom: 1px solid var(--filet); }
+.barre .int { max-width: 1120px; margin: 0 auto; padding: 0 32px; height: 64px; display: flex; align-items: center; gap: 24px; }
+.marque { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--titre); }
+.marque svg { width: 32px; height: 32px; }
+.mot { font: 400 1.5rem/1 var(--serif); letter-spacing: .01em; color: var(--titre); }
+.mot .e { position: relative; top: .16em; margin: 0 -.02em; }
+.barre nav { margin-left: auto; display: flex; gap: 20px; font-size: .875rem; }
+.barre nav a { color: var(--second); text-decoration: none; }
+.barre nav a:hover { color: var(--titre); }
+.outils { display: flex; gap: 8px; }
+.outil { white-space: nowrap; min-width: 44px; height: 36px; padding: 0 10px; border: 1px solid var(--filet); background: var(--fond); color: var(--texte); font: 500 .8125rem var(--sans); border-radius: 2px; cursor: pointer; }
+.outil:hover { border-color: var(--texte); }
+.taille { display: flex; }
+.taille .outil { border-radius: 0; margin-left: -1px; }
+.taille .outil:first-child { border-radius: 2px 0 0 2px; margin-left: 0; }
+.taille .outil:last-child { border-radius: 0 2px 2px 0; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 0 32px 120px; }
+header.tete { padding: 96px 0 72px; border-bottom: 1px solid var(--filet); display: grid; grid-template-columns: 1fr 360px; gap: 64px; align-items: end; }
+.surtitre { font: 500 .75rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--second); margin: 0 0 20px; }
+h1 { font: 400 4rem/1.05 var(--serif); color: var(--titre); margin: 0 0 24px; letter-spacing: -.01em; }
+.chapeau { font-size: 1.1875rem; color: var(--second); max-width: 34em; margin: 0; }
+.meta { font-size: .875rem; color: var(--second); border-left: 2px solid var(--boite); padding-left: 20px; }
+.meta dt { font: 500 .75rem var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--second); }
+.meta dd { margin: 0 0 12px; color: var(--texte); }
+
+section { padding: 88px 0 0; }
+.num { font: 400 .875rem var(--mono); color: var(--boite); margin: 0 0 8px; }
+h2 { font: 700 2.25rem/1.15 var(--serif); color: var(--titre); margin: 0 0 16px; }
+h3 { font: 700 1.25rem/1.3 var(--serif); color: var(--titre); margin: 0 0 8px; }
+.intro { max-width: 42em; color: var(--second); margin: 0 0 40px; }
+.grille { display: grid; gap: 24px; }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+
+.planche { background: var(--aplat); border-top: 2px solid var(--titre); padding: 32px; }
+.planche.bleue { border-top-color: var(--boite); }
+.planche.jaune { border-top-color: var(--colle); }
+.legende { font-size: .875rem; color: var(--second); margin: 16px 0 0; }
+.legende strong { color: var(--texte); font-weight: 600; }
+
+/* Logo */
+.logo-grand { display: flex; align-items: center; justify-content: center; gap: 28px; min-height: 280px; background: var(--fond); border: 1px solid var(--filet); position: relative; }
+.logo-grand svg { width: 120px; height: 120px; }
+.logo-grand .mot { font-size: 4.5rem; }
+.logo-sombre { background: #0E1116; border-color: #0E1116; }
+.logo-sombre .mot { color: #F2F3F5; }
+.logo-jaune { background: var(--colle); border-color: var(--colle); }
+.logo-jaune .mot { color: #000; }
+.construction { position: relative; background: var(--fond); border: 1px solid var(--filet); display: flex; align-items: center; justify-content: center; min-height: 280px; }
+.construction svg { width: 240px; height: 240px; overflow: visible; }
+.construction .cote { font-family: var(--mono); font-size: 2.2px; fill: var(--second); }
+.vignettes { display: flex; align-items: end; gap: 32px; padding: 24px; background: var(--fond); border: 1px solid var(--filet); }
+.vignettes figure { margin: 0; text-align: center; font: 400 .75rem var(--mono); color: var(--second); }
+.vignettes svg { display: block; margin: 0 auto 8px; }
+.interdits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.interdit { background: var(--fond); border: 1px solid var(--filet); padding: 20px; position: relative; }
+.interdit::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: #D93025; }
+.interdit .zone { height: 96px; display: flex; align-items: center; justify-content: center; }
+.interdit p { font-size: .8125rem; color: var(--second); margin: 12px 0 0; }
+
+/* Couleurs */
+.nuancier { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 16px; }
+.teinte { border: 1px solid var(--filet); background: var(--fond); }
+.teinte .pave { height: 140px; }
+.teinte .info { padding: 16px; font-size: .8125rem; }
+.teinte .info b { display: block; font: 700 1rem var(--serif); color: var(--titre); margin-bottom: 4px; }
+.teinte code { font: 400 .8125rem var(--mono); color: var(--second); }
+.ratio { margin-top: 32px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.ratio div { padding: 16px; font: 500 .875rem var(--sans); border: 1px solid var(--filet); }
+.ratio small { display: block; font: 400 .75rem var(--mono); margin-top: 6px; opacity: .85; }
+
+/* Typo */
+.specimen { background: var(--fond); border: 1px solid var(--filet); border-left: 2px solid var(--boite); padding: 32px; }
+.specimen .grand { font: 400 3.5rem/1.1 var(--serif); color: var(--titre); margin: 0 0 8px; }
+.specimen .inter { font: 700 1.75rem/1.2 var(--serif); color: var(--titre); margin: 0 0 8px; }
+.specimen .courant { font: 400 1.0625rem/1.6 var(--sans); margin: 0; max-width: 36em; }
+.specimen .source { font: 400 .9375rem/1.7 var(--mono); margin: 0; white-space: pre; color: var(--texte); }
+.specimen .source .cmd { color: var(--boite); }
+.specimen .source .com { color: var(--second); }
+.echelle-typo { width: 100%; border-collapse: collapse; margin-top: 32px; font-size: .875rem; }
+.echelle-typo th, .echelle-typo td { text-align: left; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--filet); vertical-align: baseline; }
+.echelle-typo th { font: 500 .75rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--second); }
+
+/* Motif */
+.titre-boites { position: relative; display: inline-block; font: 400 3.25rem/1 var(--serif); color: var(--titre); }
+.ligne-boites { display: flex; align-items: baseline; flex-wrap: wrap; padding: 40px 32px; background: var(--fond); border: 1px solid var(--filet); }
+.ligne-boites .bx { outline: 1px solid var(--boite); outline-offset: 0; font: 400 3rem/1 var(--serif); color: var(--titre); padding: .06em 0 .14em; transition: outline-color .3s; }
+.ligne-boites .gl { display: inline-block; height: 6px; background: var(--colle); align-self: baseline; transition: opacity .3s, width .3s; }
+.ligne-boites.rendu .bx { outline-color: transparent; }
+.ligne-boites.rendu .gl { opacity: 0; }
+.bascule { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; font-size: .875rem; color: var(--second); cursor: pointer; min-height: 44px; }
+.bascule input { width: 18px; height: 18px; accent-color: var(--boite); }
+.vignette-doc { background: var(--fond); border: 1px solid var(--filet); padding: 16px; }
+.vignette-doc .page { aspect-ratio: 210/297; border: 1px solid var(--filet); padding: 14% 12%; display: flex; flex-direction: column; gap: 6%; }
+.vignette-doc .page i { display: block; height: 6%; outline: 1px solid var(--boite); }
+.vignette-doc .page i.t { width: 70%; height: 9%; align-self: center; }
+.vignette-doc .page i.c { height: 3%; background: var(--colle); outline: none; width: 30%; }
+.vignette-doc .page i.p { height: 26%; }
+.vignette-doc p { margin: 12px 0 0; font-size: .875rem; color: var(--texte); }
+.vignette-doc p span { display: block; font: 400 .75rem var(--mono); color: var(--second); }
+
+/* Composants */
+.composants { background: var(--fond); border: 1px solid var(--filet); padding: 32px; display: flex; flex-direction: column; gap: 28px; }
+.rang { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 22px; font: 600 .9375rem var(--sans); border-radius: 2px; cursor: pointer; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.btn-principal { background: var(--colle); color: var(--encre-bouton); border: 1.5px solid var(--bord-bouton); }
+.btn-principal:hover { box-shadow: 3px 3px 0 var(--bord-bouton); transform: translate(-1px, -1px); }
+.btn-second { background: transparent; color: var(--titre); border: 1px solid var(--titre); }
+.btn-second:hover { background: var(--aplat); }
+.btn-lien { background: none; border: 0; color: var(--boite); padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.champ { display: flex; flex-direction: column; gap: 6px; max-width: 320px; flex: 1; }
+.champ label { font: 500 .8125rem var(--sans); color: var(--titre); }
+.champ input { height: 44px; border: 1px solid var(--second); border-radius: 2px; padding: 0 12px; font: 400 1rem var(--sans); background: var(--fond); color: var(--texte); }
+.champ input:focus { outline: 2px solid var(--boite); outline-offset: -1px; border-color: var(--boite); }
+.bandeau { display: flex; align-items: center; gap: 24px; background: var(--aplat); border-left: 2px solid var(--colle); padding: 16px 20px; }
+.bandeau p { margin: 0; font-size: .9375rem; }
+.bandeau p b { color: var(--titre); }
+.bandeau .btn { margin-left: auto; }
+.ligne-doc { display: grid; grid-template-columns: 48px 1fr 120px 120px; align-items: center; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--filet); font-size: .9375rem; }
+.ligne-doc .mini { width: 36px; height: 48px; border: 1px solid var(--filet); padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+.ligne-doc .mini i { height: 4px; outline: 1px solid var(--boite); }
+.ligne-doc .mini i:first-child { width: 70%; align-self: center; }
+.ligne-doc b { font-weight: 600; color: var(--titre); }
+.ligne-doc span { color: var(--second); font-size: .8125rem; }
+.ligne-doc .jours { font: 500 .8125rem var(--mono); color: var(--titre); }
+
+/* Ton */
+.ton td, .ton th { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--filet); text-align: left; vertical-align: top; font-size: .9375rem; }
+.ton { width: 100%; border-collapse: collapse; }
+.ton th { font: 500 .75rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--second); }
+.ton .oui { border-left: 2px solid var(--boite); padding-left: 14px; }
+.ton .non { color: var(--second); text-decoration: line-through; text-decoration-color: #D93025; }
+
+footer { max-width: 1120px; margin: 0 auto; padding: 32px; border-top: 1px solid var(--filet); font-size: .8125rem; color: var(--second); display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+
+.js .apparait { opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease; }
+.js .apparait.vu { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .apparait { opacity: 1; transform: none; transition: none; } * { transition: none !important; } }
+
+@media (max-width: 860px) {
+  main, .barre .int { padding-left: 20px; padding-right: 20px; }
+  .barre nav { display: none; }
+  .outils { margin-left: auto; }
+  header.tete { grid-template-columns: 1fr; padding: 56px 0 48px; gap: 32px; }
+  h1 { font-size: 2.75rem; }
+  .g2, .g3, .g4, .nuancier, .ratio, .interdits { grid-template-columns: 1fr 1fr; }
+  .logo-grand .mot { font-size: 3rem; }
+  .logo-grand svg { width: 80px; height: 80px; }
+  .ligne-doc { grid-template-columns: 40px 1fr; }
+  .ligne-doc > :nth-child(n+3) { grid-column: 2; }
+  .bandeau { flex-direction: column; align-items: flex-start; }
+  .bandeau .btn { margin-left: 0; }
+}
+@media (max-width: 520px) { .marque .mot { display: none; } .ligne-boites .bx { font-size: 2rem; } .g2, .g3, .g4, .nuancier, .ratio, .interdits { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="barre">
+  <div class="int">
+    <a class="marque" href="#" aria-label="TexLib, haut de page">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#symbole"/></svg>
+      <span class="mot" aria-label="TexLib">T<span class="e" aria-hidden="true">e</span>xLib</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#logo">Logo</a><a href="#couleurs">Couleurs</a><a href="#typographie">Typographie</a><a href="#motif">Motif</a><a href="#composants">Composants</a><a href="#ton">Ton</a>
+    </nav>
+    <div class="outils">
+      <div class="taille" role="group" aria-label="Taille du texte">
+        <button class="outil" data-taille="-1" aria-label="Réduire le texte">A−</button>
+        <button class="outil" data-taille="0" aria-label="Taille normale" id="taille-val">100 %</button>
+        <button class="outil" data-taille="1" aria-label="Agrandir le texte">A+</button>
+      </div>
+      <button class="outil" id="theme" aria-pressed="false">Nuit</button>
+    </div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="symbole" viewBox="0 0 48 48">
+    <rect x="5.5" y="11.5" width="11" height="20" fill="none" stroke="var(--boite)" stroke-width="2"/>
+    <rect x="18.5" y="19.5" width="11" height="18" fill="none" stroke="var(--boite)" stroke-width="2"/>
+    <rect x="31.5" y="11.5" width="11" height="20" fill="none" stroke="var(--boite)" stroke-width="2"/>
+    <rect x="16.5" y="28" width="2" height="3.5" fill="#FFCF24"/>
+    <rect x="29.5" y="28" width="2" height="3.5" fill="#FFCF24"/>
+    <line x1="2" y1="31.5" x2="46" y2="31.5" stroke="var(--base)" stroke-width="1.5"/>
+  </symbol>
+</svg>
+
+<main>
+  <header class="tete apparait">
+    <div>
+      <p class="surtitre">Charte graphique · version 1</p>
+      <h1>Des boîtes,<br>de la colle,<br>une ligne de base.</h1>
+      <p class="chapeau">TeX compose une page en alignant des boîtes sur une ligne de base, séparées par une colle élastique. TexLib prend ce mécanisme comme signature : il est vrai, propre à LaTeX, et il se dessine avec un seul trait.</p>
+    </div>
+    <dl class="meta">
+      <dt>Direction</dt><dd>B, « boîtes et colle »</dd>
+      <dt>Date</dt><dd>9 décembre 2026</dd>
+      <dt>Référence</dt><dd>docs/DESIGN.md</dd>
+      <dt>Statut</dt><dd>Proposition à valider</dd>
+    </dl>
+  </header>
+
+  <section id="logo" class="apparait">
+    <p class="num">01</p>
+    <h2>Logo</h2>
+    <p class="intro">Le symbole aligne trois boîtes sur une ligne de base. Celle du milieu descend sous la ligne, comme le E du logo de TeX ; deux traits de colle jaune les relient. Le nom s'écrit en Old Standard TT, avec le même « e » abaissé.</p>
+    <div class="grille g2">
+      <div>
+        <div class="logo-grand"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#symbole"/></svg><span class="mot" aria-label="TexLib">T<span class="e" aria-hidden="true">e</span>xLib</span></div>
+        <p class="legende"><strong>Version principale.</strong> Symbole à gauche, nom à droite, écart égal à la largeur d'une boîte.</p>
+      </div>
+      <div class="construction">
+        <svg viewBox="0 0 48 48" aria-label="Construction du symbole">
+          <g stroke="var(--filet)" stroke-width=".25" fill="none">
+            <path d="M0 6h48M0 12h48M0 18h48M0 24h48M0 30h48M0 36h48M0 42h48M6 0v48M12 0v48M18 0v48M24 0v48M30 0v48M36 0v48M42 0v48"/>
+          </g>
+          <use href="#symbole"/>
+          <text class="cote" x="46" y="34.6" text-anchor="end" font-size="2.2">ligne de base</text>
+          <text class="cote" x="11" y="9.6" text-anchor="middle" font-size="2.2">boîte</text><text class="cote" x="37" y="9.6" text-anchor="middle" font-size="2.2">colle en jaune</text>
+          <text class="cote" x="24" y="41.6" text-anchor="middle" font-size="2.2">profondeur</text>
+          
+        </svg>
+      </div>
+    </div>
+    <div class="grille g3" style="margin-top:24px">
+      <div class="logo-grand logo-sombre" style="min-height:160px"><svg viewBox="0 0 48 48" style="width:56px;height:56px" aria-hidden="true"><rect x="5.5" y="11.5" width="11" height="20" fill="none" stroke="#7FA2FF" stroke-width="2"/><rect x="18.5" y="19.5" width="11" height="18" fill="none" stroke="#7FA2FF" stroke-width="2"/><rect x="31.5" y="11.5" width="11" height="20" fill="none" stroke="#7FA2FF" stroke-width="2"/><rect x="16.5" y="28" width="2" height="3.5" fill="#FFCF24"/><rect x="29.5" y="28" width="2" height="3.5" fill="#FFCF24"/><line x1="2" y1="31.5" x2="46" y2="31.5" stroke="#F2F3F5" stroke-width="1.5"/></svg><span class="mot" style="font-size:2.25rem">T<span class="e">e</span>xLib</span></div>
+      <div class="logo-grand logo-jaune" style="min-height:160px"><svg viewBox="0 0 48 48" style="width:56px;height:56px" aria-hidden="true"><rect x="5.5" y="11.5" width="11" height="20" fill="none" stroke="#000" stroke-width="2"/><rect x="18.5" y="19.5" width="11" height="18" fill="none" stroke="#000" stroke-width="2"/><rect x="31.5" y="11.5" width="11" height="20" fill="none" stroke="#000" stroke-width="2"/><line x1="2" y1="31.5" x2="46" y2="31.5" stroke="#000" stroke-width="1.5"/></svg><span class="mot" style="font-size:2.25rem">T<span class="e">e</span>xLib</span></div>
+      <div class="vignettes">
+        <figure><svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true"><use href="#symbole"/></svg>64 px</figure>
+        <figure><svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><use href="#symbole"/></svg>32 px</figure>
+        <figure><img src="logo/texlib-favicon.svg" width="16" height="16" alt="" style="display:block;margin:0 auto 8px">16 px</figure>
+      </div>
+    </div>
+    <p class="legende"><strong>Sur fond sombre</strong> : boîtes en bleu clair <code>#7FA2FF</code>. <strong>Sur jaune</strong> : tout en noir, sans colle. <strong>Petites tailles</strong> : en dessous de 24 px, la colle disparaît (icône d'onglet) ; taille minimale du symbole : 16 px.</p>
+
+    <h3 style="margin-top:48px">Ce qu'on ne fait pas</h3>
+    <div class="interdits">
+      <div class="interdit"><div class="zone"><svg viewBox="0 0 48 48" width="72" height="72" style="transform:rotate(-12deg)" aria-hidden="true"><use href="#symbole"/></svg></div><p>Pas de rotation : la ligne de base reste horizontale.</p></div>
+      <div class="interdit"><div class="zone"><svg viewBox="0 0 48 48" width="72" height="72" aria-hidden="true"><rect x="5.5" y="11.5" width="11" height="20" rx="4" fill="none" stroke="#1F5FFF" stroke-width="2"/><rect x="18.5" y="19.5" width="11" height="18" rx="4" fill="none" stroke="#1F5FFF" stroke-width="2"/><rect x="31.5" y="11.5" width="11" height="20" rx="4" fill="none" stroke="#1F5FFF" stroke-width="2"/><line x1="2" y1="31.5" x2="46" y2="31.5" stroke="#000" stroke-width="1.5"/></svg></div><p>Pas d'angles arrondis.</p></div>
+      <div class="interdit"><div class="zone"><svg viewBox="0 0 48 48" width="72" height="72" aria-hidden="true"><rect x="5.5" y="11.5" width="11" height="20" fill="#1F5FFF"/><rect x="18.5" y="19.5" width="11" height="18" fill="#1F5FFF"/><rect x="31.5" y="11.5" width="11" height="20" fill="#1F5FFF"/><line x1="2" y1="31.5" x2="46" y2="31.5" stroke="#000" stroke-width="1.5"/></svg></div><p>Pas de boîtes pleines : ce sont des contours.</p></div>
+      <div class="interdit"><div class="zone"><svg viewBox="0 0 48 48" width="72" height="72" aria-hidden="true"><rect x="5.5" y="11.5" width="11" height="20" fill="none" stroke="#1F5FFF" stroke-width="2"/><rect x="18.5" y="11.5" width="11" height="20" fill="none" stroke="#1F5FFF" stroke-width="2"/><rect x="31.5" y="11.5" width="11" height="20" fill="none" stroke="#1F5FFF" stroke-width="2"/><line x1="2" y1="31.5" x2="46" y2="31.5" stroke="#000" stroke-width="1.5"/></svg></div><p>La boîte du milieu descend toujours sous la ligne.</p></div>
+    </div>
+  </section>
+
+  <section id="couleurs" class="apparait">
+    <p class="num">02</p>
+    <h2>Couleurs</h2>
+    <p class="intro">Peu de couleurs, chacune avec un rôle. Le bleu trace, le jaune agit, le noir écrit. Le jaune n'apparaît jamais comme couleur de texte.</p>
+    <div class="nuancier">
+      <div class="teinte"><div class="pave" style="background:#1F5FFF"></div><div class="info"><b>Bleu boîte</b><code>#1F5FFF</code><br>Tracé des boîtes, liens, focus. Nuit : <code>#7FA2FF</code></div></div>
+      <div class="teinte"><div class="pave" style="background:#FFCF24"></div><div class="info"><b>Jaune colle</b><code>#FFCF24</code><br>Action principale, colle</div></div>
+      <div class="teinte"><div class="pave" style="background:#000000"></div><div class="info"><b>Noir titre</b><code>#000000</code><br>Titres, ligne de base</div></div>
+      <div class="teinte"><div class="pave" style="background:#F4F6FA;border-bottom:1px solid var(--filet)"></div><div class="info"><b>Aplat</b><code>#F4F6FA</code><br>Fonds de section, bandeaux</div></div>
+    </div>
+    <div class="ratio">
+      <div style="background:#fff;color:#222">Texte sur blanc<small>#222222 · 15,9 : 1 · AAA</small></div>
+      <div style="background:#fff;color:#555B66">Secondaire sur blanc<small>#555B66 · 6,8 : 1 · AA</small></div>
+      <div style="background:#fff;color:#1F5FFF">Lien sur blanc<small>#1F5FFF · 5,1 : 1 · AA</small></div>
+      <div style="background:#FFCF24;color:#000">Noir sur jaune<small>#000 / #FFCF24 · 14,2 : 1 · AAA</small></div>
+    </div>
+    <p class="legende">Rapports de contraste calculés selon la formule WCAG 2.1. Le blanc sur jaune (1,5 : 1) est interdit.</p>
+  </section>
+
+  <section id="typographie" class="apparait">
+    <p class="num">03</p>
+    <h2>Typographie</h2>
+    <p class="intro">Trois familles libres (licence SIL OFL), chacune à sa place : le serif du livre pour les titres, un sans-serif d'ingénieur pour le texte, une chasse fixe pour le source LaTeX.</p>
+    <div class="grille g3">
+      <div class="specimen"><p class="grand">Aa</p><h3>Old Standard TT</h3><p class="legende">Titres. 400 pour les grands titres, 700 pour les intertitres. Inspirée des caractères de manuels du XIXᵉ siècle, parente de Computer Modern.</p></div>
+      <div class="specimen" style="font-family:var(--sans)"><p class="grand" style="font-family:var(--sans);font-weight:400">Aa</p><h3>IBM Plex Sans</h3><p class="legende">Texte courant, interface. 400 et 600.</p></div>
+      <div class="specimen"><p class="grand" style="font-family:var(--mono)">Aa</p><h3>IBM Plex Mono</h3><p class="legende">Source LaTeX, valeurs, numéros de section.</p></div>
+    </div>
+    <div class="specimen" style="margin-top:24px">
+      <p class="inter">Écrire en LaTeX, sans compte</p>
+      <p class="courant">Ouvrez un modèle, écrivez, compilez : le PDF arrive en quelques secondes. Créez un compte seulement si vous voulez garder vos fichiers.</p>
+      <p class="source" style="margin-top:20px"><span class="cmd">\documentclass</span>{article}
+<span class="cmd">\begin</span>{document}
+<span class="cmd">\section</span>{Introduction}   <span class="com">% compilé dans un conteneur isolé</span>
+<span class="cmd">\end</span>{document}</p>
+    </div>
+    <table class="echelle-typo">
+      <thead><tr><th>Rôle</th><th>Famille</th><th>Taille</th><th>Interlignage</th></tr></thead>
+      <tbody>
+        <tr><td>Titre d'accueil</td><td>Old Standard TT 400</td><td>64 px · 44 px mobile</td><td>1,05</td></tr>
+        <tr><td>Titre de section</td><td>Old Standard TT 700</td><td>36 px</td><td>1,15</td></tr>
+        <tr><td>Intertitre</td><td>Old Standard TT 700</td><td>20 px</td><td>1,3</td></tr>
+        <tr><td>Texte</td><td>IBM Plex Sans 400</td><td>16–17 px</td><td>1,6</td></tr>
+        <tr><td>Petit texte</td><td>IBM Plex Sans 400</td><td>13–14 px</td><td>1,5</td></tr>
+        <tr><td>Source, étiquettes</td><td>IBM Plex Mono 400–500</td><td>12–15 px</td><td>1,7</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="motif" class="apparait">
+    <p class="num">04</p>
+    <h2>Le motif des boîtes</h2>
+    <p class="intro">Le tracé des boîtes sert trois fois, pas plus : le titre de l'accueil, les vignettes des modèles, les vignettes des documents. Ailleurs, il dilue la signature.</p>
+    <div class="ligne-boites" id="ligne">
+      <span class="bx">É</span><span class="bx">c</span><span class="bx">r</span><span class="bx">i</span><span class="bx">r</span><span class="bx">e</span><span class="gl" style="width:.32em;font-size:3rem"></span><span class="bx">e</span><span class="bx">n</span><span class="gl" style="width:.32em;font-size:3rem"></span><span class="bx">L</span><span class="bx">a</span><span class="bx">T</span><span class="bx">e</span><span class="bx">X</span>
+    </div>
+    <label class="bascule"><input type="checkbox" id="voir-rendu"> Masquer le tracé et voir le rendu</label>
+    <div class="grille g4" style="margin-top:32px">
+      <div class="vignette-doc"><div class="page"><i class="t"></i><i></i><i class="c"></i><i class="p"></i><i></i></div><p>Article<span>article.cls</span></p></div>
+      <div class="vignette-doc"><div class="page"><i class="t"></i><i class="p"></i><i class="c"></i><i></i><i></i></div><p>Rapport<span>report.cls</span></p></div>
+      <div class="vignette-doc"><div class="page"><i class="t" style="height:14%"></i><i class="c" style="align-self:center"></i><i></i><i class="p"></i></div><p>Thèse<span>book.cls</span></p></div>
+      <div class="vignette-doc"><div class="page" style="aspect-ratio:16/9;padding:8% 8%"><i class="t"></i><i class="p" style="height:40%"></i><i class="c"></i></div><p>Présentation<span>beamer.cls</span></p></div>
+    </div>
+  </section>
+
+  <section id="composants" class="apparait">
+    <p class="num">05</p>
+    <h2>Composants</h2>
+    <p class="intro">Angles vifs (2 px au plus), pas d'ombre portée diffuse, cibles de 44 px. Un seul bouton jaune par écran : c'est l'action principale.</p>
+    <div class="composants">
+      <div class="rang">
+        <a class="btn btn-principal" href="#composants">Nouveau document</a>
+        <a class="btn btn-second" href="#composants">Se connecter</a>
+        <a class="btn btn-lien" href="#composants">Voir les modèles</a>
+      </div>
+      <div class="rang">
+        <div class="champ"><label for="c1">Adresse e-mail</label><input id="c1" type="email" placeholder="prenom.nom@exemple.fr"></div>
+        <div class="champ"><label for="c2">Mot de passe</label><input id="c2" type="password"></div>
+      </div>
+      <div class="bandeau">
+        <p><b>Vous travaillez sans compte.</b> Vos documents sont gardés 30 jours dans ce navigateur.</p>
+        <a class="btn btn-principal" href="#composants">Garder mes fichiers</a>
+      </div>
+      <div>
+        <div class="ligne-doc"><div class="mini"><i></i><i></i><i></i><i></i></div><div><b>Rapport de stage</b><br><span>Modifié il y a 2 heures</span></div><span>Rapport</span><span class="jours">28 j restants</span></div>
+        <div class="ligne-doc"><div class="mini"><i></i><i></i><i></i></div><div><b>Soutenance</b><br><span>Modifié hier</span></div><span>Présentation</span><span class="jours">29 j restants</span></div>
+      </div>
+    </div>
+    <p class="legende">Les noms et durées ci-dessus sont des exemples d'interface, pas des données.</p>
+  </section>
+
+  <section id="ton" class="apparait">
+    <p class="num">06</p>
+    <h2>Ton</h2>
+    <p class="intro">Clair, exact, sans emphase. On dit ce qui se passe et ce que l'utilisateur peut faire.</p>
+    <table class="ton">
+      <thead><tr><th>Plutôt</th><th>Que</th></tr></thead>
+      <tbody>
+        <tr><td class="oui">Nouveau document</td><td class="non">Commencez votre aventure LaTeX</td></tr>
+        <tr><td class="oui">Sans compte. Vos documents restent 30 jours.</td><td class="non">Aucune inscription requise, profitez-en !</td></tr>
+        <tr><td class="oui">La compilation a dépassé 3 minutes. Vérifiez les boucles.</td><td class="non">Oups, quelque chose s'est mal passé.</td></tr>
+        <tr><td class="oui">Chaque compilation tourne dans un conteneur isolé, sans réseau.</td><td class="non">Sécurité de niveau entreprise</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  <span>TexLib — logiciel libre sous licence AGPL v3, fondé sur Overleaf Extended Community Edition.</span>
+  <span>Polices : Old Standard TT, IBM Plex Sans et Mono (SIL Open Font License).</span>
+</footer>
+
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  var racine = document.documentElement;
+  var pas = [0.875, 1, 1.125, 1.25, 1.375], i = 1;
+  var val = document.getElementById('taille-val');
+  document.querySelectorAll('[data-taille]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var d = +b.dataset.taille;
+      i = d === 0 ? 1 : Math.max(0, Math.min(pas.length - 1, i + d));
+      racine.style.setProperty('--echelle', pas[i]);
+      val.textContent = Math.round(pas[i] * 100) + ' %';
+    });
+  });
+  var t = document.getElementById('theme');
+  t.addEventListener('click', function () {
+    var nuit = racine.dataset.theme !== 'nuit';
+    racine.dataset.theme = nuit ? 'nuit' : 'jour';
+    t.textContent = nuit ? 'Jour' : 'Nuit';
+    t.setAttribute('aria-pressed', nuit);
+  });
+  document.getElementById('voir-rendu').addEventListener('change', function (e) {
+    document.getElementById('ligne').classList.toggle('rendu', e.target.checked);
+  });
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.apparait').forEach(function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>

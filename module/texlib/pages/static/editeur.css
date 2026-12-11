@@ -1,0 +1,102 @@
+/* Polices hébergées par TexLib (licence SIL OFL 1.1, voir static/polices/LICENCE-*.txt) */
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url(/texlib/static/polices/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url(/texlib/static/polices/ibm-plex-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url(/texlib/static/polices/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url(/texlib/static/polices/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url(/texlib/static/polices/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Old Standard TT"; font-weight: 400; font-style: normal; font-display: swap; src: url(/texlib/static/polices/old-standard-tt-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Old Standard TT"; font-weight: 700; font-style: normal; font-display: swap; src: url(/texlib/static/polices/old-standard-tt-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Old Standard TT"; font-weight: 400; font-style: italic; font-display: swap; src: url(/texlib/static/polices/old-standard-tt-latin-400-italic.woff2) format("woff2"); }
+
+/* TexLib — habillage de l'éditeur du fork, sans modifier ses fichiers.
+   Symbole TexLib, palette de docs/DESIGN.md (boîte bleue, colle jaune, fonds nuit), typographie. */
+
+/* Symbole à la place de la marque d'origine */
+:root, .ide-redesign-main {
+  --redesign-toolbar-logo-url: url('/texlib/static/texlib-symbole-nuit.svg') !important;
+  --editor-header-logo-background: url('/texlib/static/texlib-symbole-nuit.svg') !important;
+}
+[data-theme='light'], .light-theme, html.light-theme {
+  --redesign-toolbar-logo-url: url('/texlib/static/texlib-symbole.svg') !important;
+}
+
+/* Écran de chargement : le symbole TexLib se remplit, au lieu du « O » d'origine */
+.loading-screen .loading-screen-brand {
+  padding-top: 100% !important;
+  background: url('/texlib/static/texlib-symbole-gris.svg') no-repeat bottom / 100% !important;
+}
+.loading-screen .loading-screen-brand::after {
+  background: url('/texlib/static/texlib-symbole.svg') no-repeat bottom / 100% !important;
+}
+.loading-screen .loading-screen-label {
+  font-family: "Old Standard TT", "Latin Modern Roman", Georgia, serif !important;
+  letter-spacing: -.01em;
+}
+
+/* Palette : le vert d'origine devient le bleu TexLib */
+:root, .ide-redesign-main, body {
+  --green-10: #EAF0FF !important;
+  --green-15: #DCE6FF !important;
+  --green-20: #BFD0FF !important;
+  --green-30: #9AB5FF !important;
+  --green-40: #7FA2FF !important;
+  --green-50: #1F5FFF !important;
+  --green-60: #1A4FD6 !important;
+  --green-65: #1747C0 !important;
+  --green-70: #143EA8 !important;
+  --green-bright: #7FA2FF !important;
+  --green-bright-tint-50: #BFD0FF !important;
+
+  /* Fonds sombres : ceux du mode nuit TexLib */
+  --neutral-90: #0E1116 !important;
+  --neutral-80: #161B23 !important;
+  --neutral-70: #2A313C !important;
+
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+
+/* Bouton Compiler : jaune « colle », texte noir, comme sur nos pages */
+.compile-button-group .btn,
+.btn-recompile-group .btn {
+  background-color: #FFCF24 !important;
+  border-color: #FFCF24 !important;
+  color: #000 !important;
+}
+.compile-button-group .btn:hover,
+.btn-recompile-group .btn:hover {
+  background-color: #F2BE00 !important;
+  border-color: #F2BE00 !important;
+}
+.compile-button-group .btn *, .btn-recompile-group .btn * { color: #000 !important; border-color: currentColor; }
+
+/* Titre du projet en serif, comme les titres TexLib */
+.ide-redesign-toolbar .project-name, .toolbar-header .name {
+  font-family: "Old Standard TT", "Latin Modern Roman", Georgia, serif !important;
+  font-size: 1.125rem;
+}
+
+/* PDF vide : symbole TexLib estompé */
+.pdf-empty::before, .multi-selection-ongoing::before {
+  background-image: url('/texlib/static/texlib-symbole.svg') !important;
+  filter: grayscale(1);
+}
+
+/* Bascules Jour | Nuit et FR | EN (editeur.js), en haut à droite de la barre de l'éditeur */
+#texlib-bascules {
+  position: fixed; top: 7px; right: 52px; z-index: 1000; display: flex; gap: 8px;
+  font: 600 12px/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .04em;
+}
+#texlib-bascules .paire { display: flex; }
+#texlib-bascules button {
+  height: 26px; min-width: 40px; padding: 0 9px; cursor: pointer; margin-left: -1px;
+  border: 1px solid var(--border-primary-themed, #3a4350); background: transparent;
+  color: var(--content-primary-themed, #e8eaed); transition: border-color .15s, background .15s;
+}
+#texlib-bascules button:first-child { margin-left: 0; border-radius: 2px 0 0 2px; }
+#texlib-bascules button:last-child { border-radius: 0 2px 2px 0; }
+#texlib-bascules button:hover { border-color: #FFCF24; position: relative; }
+#texlib-bascules button[aria-pressed="true"] {
+  background: var(--content-primary-themed, #e8eaed); border-color: var(--content-primary-themed, #e8eaed);
+  color: var(--bg-primary-themed, #0E1116); cursor: default; position: relative;
+}
+#texlib-bascules button:focus-visible { outline: 2px solid #7FA2FF; outline-offset: 2px; position: relative; }

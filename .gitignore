@@ -1,0 +1,9 @@
+# Clones de travail (dépôts amont, gérés à part)
+overleaf-cep/
+overleaf-toolkit/
+# Journaux et secrets locaux
+*.log
+*.local.env
+deploy/config/variables.env
+deploy/config/overleaf.rc
+.env
