@@ -143,7 +143,8 @@ function Pandoc(doc)
     if vide(x) then
       i = i + 1
     else
-      local ft = fauxTitre(x)
+      -- PowerPoint : chaque diapositive a déjà son titre ; un mot en gras (« Oui », « Non ») n'en est pas un.
+      local ft = FORMAT ~= 'beamer' and fauxTitre(x)
       if ft and i < #b then
         local niv, reste = numero(ft)
         niv = math.min(niv or math.max(1, math.min(niveauCourant + 1, 3)), 3)

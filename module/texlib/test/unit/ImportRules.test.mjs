@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import Path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  appliquerModele, codeErreur, detecterFormat, lireCommande, lireConfigImport, modeleCible, nomProjet,
+  appliquerModele, codeErreur, corrigerTex, detecterFormat, lireCommande, lireConfigImport, modeleCible, nomProjet,
   rapport, remonterTitres, retirerCommande, refusExport,
   routeExportConversion, routeImportFork, typeFork, verifierConversions,
 } from '../../app/src/ImportRules.mjs'
@@ -172,10 +172,33 @@ test('modèle thèse : résumé en chapitre non numéroté, bibliographie en fin
   assert.match(tex, /\\backmatter\n\\printbibliography\n/)
 })
 
-test('tel quel : le document de Pandoc est gardé', () => {
+test('tel quel : le document de Pandoc est gardé, avec le seul paquet d\'appoint', () => {
   const r = appliquerModele(CONVERTI, MODELE, { modele: 'tel-quel' })
-  assert.equal(r.tex, CONVERTI)
-  assert.equal(r.paquet, false)
+  assert.equal(r.tex.replace(/\\usepackage\{texlib-import\}[^\n]*\n/, ''), CONVERTI)
+  assert.match(r.tex, /\\usepackage\{texlib-import\}[^\n]*\n\\begin\{document\}/)
+  assert.equal(r.paquet, true)
+})
+
+test('corrections finales : images illisibles, \\printbibliography sans biblatex, document vide, caractères de contrôle', () => {
+  const doc = c => `\\documentclass{article}\n\\begin{document}\n${c}\n\\end{document}\n`
+  const a = corrigerTex(doc('Texte\u0007 \\pandocbounded{\\includegraphics[keepaspectratio]{media/image1.wmf}} \\includegraphics{media/b.PNG}'))
+  assert.equal(a.imagesIllisibles, 1)
+  assert.match(a.tex, /Image non reprise \(format WMF/)
+  assert.match(a.tex, /\\detokenize\{media\/image1\.wmf\}/)
+  assert.match(a.tex, /\\includegraphics\{media\/b\.PNG\}/, 'PNG gardé')
+  assert.doesNotMatch(a.tex, /\u0007/)
+  assert.equal(a.vide, false)
+  const en = corrigerTex(doc('\\includegraphics{x.emf}'), { langue: 'en' })
+  assert.match(en.tex, /Image not included \(EMF format/)
+  const b = corrigerTex(doc('\\printbibliography'))
+  assert.doesNotMatch(b.tex, /printbibliography/)
+  assert.equal(b.vide, true)
+  assert.match(b.tex, /n'a pas de texte courant/)
+  const c = corrigerTex('\\documentclass{article}\n\\usepackage[backend=biber]{biblatex}\n\\begin{document}\nVoir.\n\\printbibliography\n\\end{document}\n')
+  assert.match(c.tex, /\\printbibliography/, 'gardé avec biblatex')
+  const r = rapport({ images_illisibles: 2, vide: true }, { format: 'docx', modele: 'article' })
+  assert.ok(r.verifier.some(v => /^2 images au format WMF/.test(v)))
+  assert.ok(r.verifier.some(v => /^Aucun texte courant/.test(v)))
 })
 
 test('rapport de conversion : converti et à vérifier', () => {

@@ -163,6 +163,7 @@
     'le résumé': 'the abstract',
     'PDF : seul le texte est récupéré. Équations, tableaux, images et mise en page sont à reprendre.': 'PDF: only the text is recovered. Equations, tables, images and layout must be redone.',
     'PowerPoint : positions libres, animations, SmartArt et thème graphique ne sont pas repris.': 'PowerPoint: free positions, animations, SmartArt and the visual theme are not carried over.',
+    'Aucun texte courant trouvé : le contenu était peut-être dans des en-têtes, des pieds de page ou des zones de texte.': 'No body text found: the content may have been in headers, footers or text boxes.',
     'Mise en page : couleurs, sauts de page, zones de texte, en-têtes et pieds de page ne sont pas repris.': 'Layout: colours, page breaks, text boxes, headers and footers are not carried over.',
     'Le document est gardé 30 jours dans ce navigateur.': 'The document is kept for 30 days in this browser.',
     'Compilation isolée': 'Isolated compilation', 'TeX Live complet, sans réseau ni commandes système.': 'Full TeX Live, with no network or system commands.',
@@ -243,6 +244,7 @@
       var en = { titre: 'heading', 'équation': 'equation', diapositive: 'slide', image: 'image', note: 'footnote', citation: 'citation', renvoi: 'cross-reference', tableau: 'table' }[mot];
       return pluriel(n, en) + (bib ? ' to references.bib' : ''); }],
     [/^(\d+) listes? tapées? à la main$/, function (m, n) { return pluriel(n, 'hand-typed list'); }],
+    [/^(\d+) images? au format WMF, EMF, TIFF, BMP, GIF ou SVG, que LaTeX ne lit pas : remplacées? par un cadre, à convertir en PNG\.$/, function (m, n) { return pluriel(n, 'image') + ' in WMF, EMF, TIFF, BMP, GIF or SVG format, which LaTeX cannot read: replaced by a box, to convert to PNG.'; }],
     [/^Texte en gras transformé en titre : (.+)\.$/, function (m, l) { return 'Bold text turned into a heading: ' + l.replace(/« /g, '“').replace(/ »/g, '”') + '.'; }],
     [/^Bibliographie tapée \((\d+) entrées?\) laissée en texte : pour des citations automatiques, saisissez-la dans references\.bib\.$/, function (m, n) { return 'Typed bibliography (' + pluriel(n, 'entry').replace('entrys', 'entries') + ') left as text: for automatic citations, enter it in references.bib.'; }],
     [/^(\d+) (document|projet)s?$/, function (m, n, mot) { return pluriel(n, mot === 'projet' ? 'project' : 'document'); }],

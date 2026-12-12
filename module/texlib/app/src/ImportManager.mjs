@@ -13,7 +13,7 @@ import DocumentConversionManager from '../../../../app/src/Features/Uploads/Docu
 import ArchiveManager from '../../../../app/src/Features/Uploads/ArchiveManager.mjs'
 import ProjectUploadManager from '../../../../app/src/Features/Uploads/ProjectUploadManager.mjs'
 import ProjectOptionsHandler from '../../../../app/src/Features/Project/ProjectOptionsHandler.mjs'
-import { appliquerModele, BIB_VIDE, codeErreur, nomProjet, PAQUET_IMPORT, rapport, typeFork } from './ImportRules.mjs'
+import { appliquerModele, BIB_VIDE, codeErreur, corrigerTex, nomProjet, PAQUET_IMPORT, rapport, typeFork } from './ImportRules.mjs'
 
 const ICI = Path.dirname(fileURLToPath(import.meta.url))
 const DOSSIER_MODELES = process.env.TEXLIB_TEMPLATES_DIR || Path.resolve(ICI, '../../templates')
@@ -66,7 +66,10 @@ export async function importer({ userId, chemin, nomFichier, format, modele }) {
     const bib = fs.existsSync(Path.join(travail, 'references.bib'))
     const texModele = await lireModele(modele, stats.langue)
     const { tex, bibVide, paquet } = appliquerModele(await fsp.readFile(principal, 'utf8'), texModele, { modele, bib })
-    await fsp.writeFile(principal, tex)
+    const corrige = corrigerTex(tex, { langue: stats.langue })
+    stats.images_illisibles = corrige.imagesIllisibles
+    stats.vide = corrige.vide
+    await fsp.writeFile(principal, corrige.tex)
     if (paquet) await fsp.writeFile(Path.join(travail, 'texlib-import.sty'), PAQUET_IMPORT)
     if (bibVide) await fsp.writeFile(Path.join(travail, 'references.bib'), BIB_VIDE)
     const r = rapport(stats, { format, modele, nomFichier })

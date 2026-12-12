@@ -184,6 +184,57 @@ export const PAQUET_IMPORT = String.raw`% texlib-import.sty : commandes utilisé
 \@ifpackageloaded{hyperref}{}{\RequirePackage[hidelinks]{hyperref}}
 \@ifundefined{c@none}{\newcounter{none}}{}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% Code source mis en couleur par Pandoc (Markdown) : environnements et commandes de son préambule.
+\@ifpackageloaded{fancyvrb}{}{\RequirePackage{fancyvrb}}
+% Code dans une note de bas de page (comme le préambule de Pandoc).
+\VerbatimFootnotes
+\@ifundefined{Shaded}{\newenvironment{Shaded}{}{}}{}
+\@ifundefined{Highlighting}{\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}}{}
+\providecommand{\VerbBar}{|}
+\providecommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\providecommand{\AlertTok}[1]{#1}
+\providecommand{\AnnotationTok}[1]{#1}
+\providecommand{\AttributeTok}[1]{#1}
+\providecommand{\BaseNTok}[1]{#1}
+\providecommand{\BuiltInTok}[1]{#1}
+\providecommand{\CharTok}[1]{#1}
+\providecommand{\CommentTok}[1]{#1}
+\providecommand{\CommentVarTok}[1]{#1}
+\providecommand{\ConstantTok}[1]{#1}
+\providecommand{\ControlFlowTok}[1]{#1}
+\providecommand{\DataTypeTok}[1]{#1}
+\providecommand{\DecValTok}[1]{#1}
+\providecommand{\DocumentationTok}[1]{#1}
+\providecommand{\ErrorTok}[1]{#1}
+\providecommand{\ExtensionTok}[1]{#1}
+\providecommand{\FloatTok}[1]{#1}
+\providecommand{\FunctionTok}[1]{#1}
+\providecommand{\ImportTok}[1]{#1}
+\providecommand{\InformationTok}[1]{#1}
+\providecommand{\KeywordTok}[1]{#1}
+\providecommand{\NormalTok}[1]{#1}
+\providecommand{\OperatorTok}[1]{#1}
+\providecommand{\OtherTok}[1]{#1}
+\providecommand{\PreprocessorTok}[1]{#1}
+\providecommand{\RegionMarkerTok}[1]{#1}
+\providecommand{\SpecialCharTok}[1]{#1}
+\providecommand{\SpecialStringTok}[1]{#1}
+\providecommand{\StringTok}[1]{#1}
+\providecommand{\VariableTok}[1]{#1}
+\providecommand{\VerbatimStringTok}[1]{#1}
+\providecommand{\WarningTok}[1]{#1}
+% Listes imbriquées au-delà de quatre niveaux (Word, RTF) : jusqu'à neuf (pas en Beamer, qui a ses listes).
+\@ifclassloaded{beamer}{}{%
+  \@ifpackageloaded{enumitem}{}{\RequirePackage{enumitem}}%
+  \setlistdepth{9}%
+  \renewlist{itemize}{itemize}{9}%
+  \renewlist{enumerate}{enumerate}{9}%
+  \setlist[itemize,1]{label=\textbullet}\setlist[itemize,2]{label=\normalfont\bfseries\textendash}%
+  \setlist[itemize,3]{label=\textasteriskcentered}\setlist[itemize,4]{label=\textperiodcentered}%
+  \setlist[itemize,5,6,7,8,9]{label=\textbullet}%
+  \setlist[enumerate,1]{label=\arabic*.}\setlist[enumerate,2]{label=(\alph*)}%
+  \setlist[enumerate,3]{label=\roman*.}\setlist[enumerate,4]{label=\Alph*.}%
+  \setlist[enumerate,5,6,7,8,9]{label=\arabic*.}}
 \newsavebox\texlib@boite
 % Image réduite à la largeur et à la hauteur de la page si besoin.
 \providecommand*\pandocbounded[1]{%
@@ -210,7 +261,12 @@ const BIBLATEX = String.raw`\makeatletter\@ifpackageloaded{biblatex}{}{\usepacka
  * paquet = texlib-import.sty à ajouter au projet.
  */
 export function appliquerModele(texPandoc, texModele, { modele, bib = false } = {}) {
-  if (modele === 'tel-quel') return { tex: texPandoc, bibVide: false, paquet: false }
+  if (modele === 'tel-quel') {
+    // Préambule de Pandoc gardé ; seul le paquet d'appoint (listes profondes, images) est ajouté.
+    const i = texPandoc.indexOf('\\begin{document}')
+    if (i < 0) return { tex: texPandoc, bibVide: false, paquet: false }
+    return { tex: texPandoc.slice(0, i) + APPEL_PAQUET + texPandoc.slice(i), bibVide: false, paquet: true }
+  }
   const conv = decouper(texPandoc)
   const mod = decouper(texModele)
   if (!conv || !mod) return { tex: texPandoc, bibVide: false, paquet: false }
@@ -260,6 +316,48 @@ export function appliquerModele(texPandoc, texModele, { modele, bib = false } = 
   return { tex, bibVide: citeBib && !bib, paquet: true }
 }
 
+// Formats d'image que LaTeX (LuaLaTeX) ne sait pas inclure : remplacés par un cadre qui le dit.
+const IMAGES_ILLISIBLES = /\\includegraphics(\[[^\]]*\])?\{([^{}]+\.(wmf|emf|wdp|tiff?|bmp|svg|gif))\}/gi
+
+/**
+ * Retouches du document final, quel que soit le modèle :
+ * caractères de contrôle retirés (texte de PDF), images WMF/EMF… remplacées par un cadre explicatif,
+ * \printbibliography retiré sans biblatex, document vide complété d'une phrase.
+ * Rend { tex, imagesIllisibles, vide }.
+ */
+export function corrigerTex(tex, { langue = 'fr' } = {}) {
+  let t = String(tex).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+  let imagesIllisibles = 0
+  t = t.replace(IMAGES_ILLISIBLES, (_, opts, chemin, ext) => {
+    imagesIllisibles++
+    const e = ext.toUpperCase()
+    const phrase = langue === 'en'
+      ? `Image not included (${e} format, not readable by LaTeX): convert it to PNG and replace this box.`
+      : `Image non reprise (format ${e}, illisible par LaTeX) : convertissez-la en PNG et remplacez ce cadre.`
+    return `\\fbox{\\parbox{0.8\\linewidth}{\\centering\\small ${phrase}\\\\ \\texttt{\\detokenize{${chemin}}}}}`
+  })
+  const parts = decouper(t)
+  let vide = false
+  if (parts) {
+    let corps = parts.corps
+    if (/\\printbibliography/.test(corps) && !/\\usepackage(\[[^\]]*\])?\{biblatex\}/.test(parts.preambule)) {
+      corps = corps.replace(/\\printbibliography(\[[^\]]*\])?\s*/g, '')
+    }
+    const utile = corps
+      .replace(/%.*$/gm, '')
+      .replace(/\\(maketitle|tableofcontents|frontmatter|mainmatter|backmatter|printbibliography|newpage|clearpage)\b(\[[^\]]*\])?/g, '')
+      .trim()
+    if (!utile) {
+      vide = true
+      corps += langue === 'en'
+        ? '\nThe converted document has no body text (headers, footers and text boxes are not included).\n'
+        : '\nLe document converti n\'a pas de texte courant (en-têtes, pieds de page et zones de texte ne sont pas repris).\n'
+    }
+    t = `${parts.preambule}\\begin{document}${corps}\\end{document}\n`
+  }
+  return { tex: t, imagesIllisibles, vide }
+}
+
 export const BIB_VIDE = '% Références BibTeX du document (aucune citation automatique trouvée à l\'import).\n% Ajoutez-les ici, puis citez-les avec \\cite{clé}.\n'
 
 // --- Rapport de conversion ----------------------------------------------------------------
@@ -288,6 +386,8 @@ export function rapport(stats = {}, { format, modele, nomFichier, date = new Dat
   const verifier = []
   if (s.faux_titres.length) verifier.push(`Texte en gras transformé en titre : ${s.faux_titres.map(t => `« ${t} »`).join(', ')}.`)
   if (s.bibliographie_texte) verifier.push(`Bibliographie tapée (${pluriel(s.bibliographie_texte, 'entrée')}) laissée en texte : pour des citations automatiques, saisissez-la dans references.bib.`)
+  if (s.images_illisibles) verifier.push(`${pluriel(s.images_illisibles, 'image')} au format WMF, EMF, TIFF, BMP, GIF ou SVG, que LaTeX ne lit pas : remplacée${s.images_illisibles > 1 ? 's' : ''} par un cadre, à convertir en PNG.`)
+  if (s.vide) verifier.push('Aucun texte courant trouvé : le contenu était peut-être dans des en-têtes, des pieds de page ou des zones de texte.')
   if (format === 'pdf') verifier.push('PDF : seul le texte est récupéré. Équations, tableaux, images et mise en page sont à reprendre.')
   else if (format === 'pptx') verifier.push('PowerPoint : positions libres, animations, SmartArt et thème graphique ne sont pas repris.')
   else verifier.push('Mise en page : couleurs, sauts de page, zones de texte, en-têtes et pieds de page ne sont pas repris.')
