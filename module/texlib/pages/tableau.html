@@ -10,6 +10,31 @@
 <link rel="stylesheet" href="/texlib/static/texlib.css">
 <style>.erreur { margin: 12px 0 0; color: #B42318; } [data-theme="nuit"] .erreur { color: #FF8A80; } .erreur:empty { display: none; }
 .actions-doc button { font: inherit; }
+/* Importer un document : fenêtre au trait, filet bleu en tête (DESIGN.md) */
+.import { width: min(620px, calc(100vw - 40px)); max-height: calc(100vh - 40px); padding: 0; border: 1px solid var(--filet); border-top: 2px solid var(--boite); border-radius: 2px; background: var(--fond); color: var(--texte); }
+.import::backdrop { background: rgba(14, 17, 22, .45); }
+.import form, .import .resultat { padding: 32px 36px 28px; }
+.import h2 { margin: 0 0 8px; font: 700 1.5rem/1.2 var(--serif); color: var(--titre); }
+.import .intro { margin: 0 0 24px; color: var(--second); font-size: .9375rem; }
+.import .depot { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px; border: 1px dashed var(--second); border-radius: 2px; background: var(--aplat); }
+.import .depot.survol { border-color: var(--boite); border-style: solid; }
+.import .depot label { font: 600 .9375rem var(--sans); color: var(--titre); }
+.import .depot input { font: inherit; color: var(--texte); }
+.import .depot small, .import .aide { font-size: .8125rem; color: var(--second); }
+.import fieldset { margin: 24px 0 0; padding: 0; border: 0; }
+.import legend { padding: 0; margin-bottom: 10px; font: 600 .9375rem var(--sans); color: var(--titre); }
+.import .choix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.import .choix label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 10px 12px; border: 1px solid var(--filet); border-left: 2px solid transparent; border-radius: 2px; cursor: pointer; font-size: .9375rem; }
+.import .choix label:has(input:checked) { border-left-color: var(--boite); background: var(--aplat); }
+.import .choix input { margin-top: 4px; accent-color: var(--boite); }
+.import .choix span small { display: block; color: var(--second); font-size: .8125rem; }
+.import .pied-import { display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+.import .etat-import { margin: 18px 0 0; font: 400 .875rem var(--mono); color: var(--second); min-height: 1.2em; }
+.import .etat-import.erreur { font-family: var(--sans); }
+.import .resultat h3 { margin: 22px 0 6px; font: 600 .9375rem var(--sans); color: var(--titre); }
+.import .resultat ul { margin: 0; padding-left: 20px; }
+.import .resultat li { margin: 2px 0; }
+@media (max-width: 560px) { .import .choix { grid-template-columns: 1fr; } .import form, .import .resultat { padding: 24px 20px; } }
 </style>
 </head>
 <body>
@@ -37,6 +62,7 @@
     <div><p class="surtitre" id="surtitre" hidden>Compte</p><h1 id="titre-liste">Mes documents</h1></div>
     <div class="tb-outils">
       <div class="recherche"><label class="sr" for="r">Rechercher un document</label><input id="r" type="search" placeholder="Rechercher un document"></div>
+      <button type="button" class="btn btn-second" id="importer-doc" hidden>Importer un document</button>
       <a class="btn btn-principal" href="/modeles">Nouveau document</a>
     </div>
   </div>
@@ -73,6 +99,43 @@
     </aside>
   </div>
 </main>
+
+<dialog class="import" id="fenetre-import" aria-labelledby="titre-import">
+  <form id="f-import" method="dialog">
+    <h2 id="titre-import">Importer un document</h2>
+    <p class="intro">Word, OpenDocument, RTF, PowerPoint, Markdown ou PDF. Le document est converti en LaTeX sur notre serveur, dans un espace isolé et jetable, puis ouvert dans l'éditeur.</p>
+    <div class="depot" id="depot">
+      <label for="fichier-import">Fichier à convertir</label>
+      <input id="fichier-import" name="fichier" type="file" required accept=".docx,.odt,.rtf,.pptx,.md,.markdown,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,application/rtf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,text/markdown">
+      <small id="plafond-import">.docx, .odt, .rtf, .pptx, .md ou .pdf</small>
+    </div>
+    <fieldset id="choix-modele">
+      <legend>Mise en forme</legend>
+      <div class="choix">
+        <label><input type="radio" name="modele" value="article" checked><span>Article<small>Sections, résumé, bibliographie</small></span></label>
+        <label><input type="radio" name="modele" value="rapport"><span>Rapport<small>Chapitres et table des matières</small></span></label>
+        <label><input type="radio" name="modele" value="these"><span>Thèse<small>Livre, pages liminaires</small></span></label>
+        <label><input type="radio" name="modele" value="tel-quel"><span>Tel quel<small>Sans modèle TexLib</small></span></label>
+      </div>
+      <p class="aide">Une présentation PowerPoint devient une présentation Beamer.</p>
+    </fieldset>
+    <p class="etat-import" role="status" aria-live="polite" id="etat-import"></p>
+    <div class="pied-import">
+      <button type="button" class="btn btn-second" id="annuler-import">Annuler</button>
+      <button type="submit" class="btn btn-principal" id="convertir-import">Convertir</button>
+    </div>
+  </form>
+  <div class="resultat" id="resultat-import" hidden>
+    <h2>Document converti</h2>
+    <p class="intro">Le rapport complet est dans le fichier CONVERSION.md du projet.</p>
+    <h3>Converti</h3><ul id="liste-converti"></ul>
+    <h3>À vérifier</h3><ul id="liste-verifier"></ul>
+    <div class="pied-import">
+      <button type="button" class="btn btn-second" id="fermer-import">Fermer</button>
+      <a class="btn btn-principal" id="ouvrir-import" href="#">Ouvrir dans l'éditeur</a>
+    </div>
+  </div>
+</dialog>
 
 <!--don-->
 <aside class="don-bandeau" aria-label="Soutenir TexLib">

@@ -48,6 +48,7 @@
   // Inscription, conversion et connexion
   var messages = {
     email: 'Adresse e-mail invalide.', password: 'Le mot de passe doit compter de 8 à 72 caractères.',
+    password_email: 'Le mot de passe ressemble trop à l’adresse e-mail. Choisissez-en un autre.',
     email_pris: 'Un compte existe déjà avec cette adresse. Connectez-vous.', conditions: 'Acceptez les conditions pour continuer.',
     quota: 'Trop de tentatives. Réessayez dans quelques minutes.', defaut: 'Une erreur est survenue. Réessayez.',
   };
@@ -84,6 +85,64 @@
         bloc.hidden = false;
       });
     }
+  }
+
+  // Importer un document (Word, ODT, RTF, PowerPoint, Markdown, PDF) : POST /project/new/importer
+  function tr(s) { return window.TexLibLangue ? window.TexLibLangue.t(s) : s; }
+  function brancherImport(recharger) {
+    var bouton = document.getElementById('importer-doc'), fen = document.getElementById('fenetre-import');
+    if (!bouton || !fen || typeof fen.showModal !== 'function') return;
+    var form = document.getElementById('f-import'), champ = document.getElementById('fichier-import');
+    var etat = document.getElementById('etat-import'), go = document.getElementById('convertir-import');
+    var depot = document.getElementById('depot'), info = {};
+    var erreurs = {
+      format: 'Format non reconnu. Formats acceptés : .docx, .odt, .rtf, .pptx, .md, .pdf.',
+      pdf_sans_texte: 'Ce PDF ne contient pas de texte (document scanné ?). Il ne peut pas être converti.',
+      pdf_illisible: 'Ce PDF est illisible ou protégé.',
+      trop_gros: 'Fichier trop volumineux.', quota_imports: 'Trop de conversions en une heure. Réessayez plus tard.',
+      quota_projets: 'Limite de documents sans compte atteinte. Créez un compte pour en ajouter.',
+      echec: 'La conversion a échoué. Vérifiez que le document s\'ouvre correctement, puis réessayez.',
+    };
+    envoyer('/texlib/api/import', 'GET').then(function (r) {
+      if (!r.actif) return;
+      info = r; bouton.hidden = false;
+      if (location.hash === '#importer-document') { history.replaceState(null, '', location.pathname); bouton.click(); }
+      document.getElementById('plafond-import').textContent = '.docx, .odt, .rtf, .pptx, .md ou .pdf ; ' + r.maxMo + ' Mo au plus' +
+        (r.visiteur ? ' sans compte' : '') + ', ' + r.parHeure + ' conversions par heure.';
+    });
+    function ouvrir() {
+      form.hidden = false; document.getElementById('resultat-import').hidden = true;
+      form.reset(); etat.textContent = ''; etat.classList.remove('erreur'); go.disabled = false;
+      fen.showModal(); champ.focus();
+    }
+    bouton.addEventListener('click', ouvrir);
+    document.getElementById('annuler-import').addEventListener('click', function () { fen.close(); });
+    document.getElementById('fermer-import').addEventListener('click', function () { fen.close(); recharger(); });
+    ['dragenter', 'dragover'].forEach(function (t) { depot.addEventListener(t, function (e) { e.preventDefault(); depot.classList.add('survol'); }); });
+    ['dragleave', 'drop'].forEach(function (t) { depot.addEventListener(t, function () { depot.classList.remove('survol'); }); });
+    depot.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files[0]) champ.files = e.dataTransfer.files; });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = champ.files[0]; if (!f) { champ.focus(); return; }
+      etat.classList.remove('erreur');
+      if (info.maxMo && f.size > info.maxMo * 1048576) { etat.classList.add('erreur'); etat.textContent = 'Fichier trop volumineux (' + info.maxMo + ' Mo au plus).'; return; }
+      var fd = new FormData(); fd.append('modele', form.elements.modele.value); fd.append('qqfile', f);
+      go.disabled = true; etat.textContent = tr('Conversion en cours…');
+      envoyer('/project/new/importer', 'POST', fd).then(function (r) {
+        go.disabled = false;
+        if (r.success && r.project_id) {
+          var liste = function (id, l) { document.getElementById(id).innerHTML = (l || []).map(function (x) { return '<li>' + echapper(tr(x)) + '</li>'; }).join(''); };
+          liste('liste-converti', r.rapport && r.rapport.converti); liste('liste-verifier', r.rapport && r.rapport.verifier);
+          document.getElementById('ouvrir-import').href = '/project/' + r.project_id;
+          form.hidden = true; document.getElementById('resultat-import').hidden = false;
+          document.getElementById('ouvrir-import').focus();
+          return;
+        }
+        etat.classList.add('erreur');
+        var code = r.erreur || (r._code === 413 ? 'trop_gros' : r._code === 429 ? 'quota_imports' : 'echec');
+        etat.textContent = code === 'trop_gros' && r.maxMo ? 'Fichier trop volumineux (' + r.maxMo + ' Mo au plus).' : tr(erreurs[code] || erreurs.echec);
+      }, function () { go.disabled = false; etat.classList.add('erreur'); etat.textContent = tr(erreurs.echec); });
+    });
   }
 
   // Tableau de bord
@@ -183,6 +242,7 @@
           ? 'Limite de ' + r.max + ' documents sans compte atteinte. Créez un compte pour en ajouter.' : 'Import impossible : vérifiez l\'archive .zip.';
       });
     });
+    brancherImport(charger);
     if (location.hash === '#importer') setTimeout(function () { document.getElementById('importer-bouton').focus(); }, 0);
     charger();
   }

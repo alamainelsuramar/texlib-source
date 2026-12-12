@@ -12,7 +12,7 @@ import NotificationsHandler from '../../../../app/src/Features/Notifications/Not
 import ProjectGetter from '../../../../app/src/Features/Project/ProjectGetter.mjs'
 import { User } from '../../../../app/src/models/User.mjs'
 import VisitorManager from './VisitorManager.mjs'
-import { estModeleValide, joursRestants } from './VisitorRules.mjs'
+import { DEMANDE_IMPORT, estModeleValide, joursRestants } from './VisitorRules.mjs'
 import { htmlGalerie, nomProjet, traductionsGalerie } from './Catalogue.mjs'
 import { invitationsEnAttente, filtrerDon, filtrerGaranties, lireConfigPages, politiqueSecurite, remplir, validerInscription } from './PageRules.mjs'
 
@@ -169,14 +169,18 @@ export async function inscrire(req, res) {
 /** Page de confirmation de « Nouveau document », pour un navigateur sans JavaScript (sinon /modeles envoie le formulaire). */
 export async function nouveauDocument(req, res) {
   const modele = req.query?.modele
-  const nom = estModeleValide(modele) ? (modele === 'vide' ? 'Document vide' : nomProjet(modele)) : null
+  const importer = modele === DEMANDE_IMPORT
+  const nom = importer ? 'Importer un document' : estModeleValide(modele) ? (modele === 'vide' ? 'Document vide' : nomProjet(modele)) : null
   if (!nom) return res.redirect('/modeles')
-  const contenu = `<p class="chapeau">Modèle choisi : <b>${nom}</b>. Le document s'ouvre dans l'éditeur, sans compte ; il est gardé 30 jours dans ce navigateur.</p>
+  const chapeau = importer
+    ? `Word, OpenDocument, RTF, PowerPoint, Markdown ou PDF, converti en LaTeX, sans compte ; le document est gardé 30 jours dans ce navigateur.`
+    : `Modèle choisi : <b>${nom}</b>. Le document s'ouvre dans l'éditeur, sans compte ; il est gardé 30 jours dans ce navigateur.`
+  const contenu = `<p class="chapeau">${chapeau}</p>
 <form method="post" action="/visiteur/nouveau" style="margin-top:32px">
 <input type="hidden" name="_csrf" value="${(typeof req.csrfToken === 'function' ? req.csrfToken() : '').replace(/[^\w-]/g, '')}">
 <input type="hidden" name="modele" value="${modele}">
 <input type="text" name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-<button class="btn btn-grand" type="submit">Ouvrir le document</button>
+<button class="btn btn-grand" type="submit">${importer ? 'Choisir le fichier' : 'Ouvrir le document'}</button>
 <a class="btn btn-second" href="/modeles" style="margin-left:12px">Autre modèle</a>
 </form>`
   envoyerPage(req, res, 'legal.html', (await etatSession(req)).session, { titre: 'Nouveau document', contenu })

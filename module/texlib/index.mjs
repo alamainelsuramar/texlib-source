@@ -1,9 +1,12 @@
 // Module TexLib : mode visiteur (sans compte), garde-fou de cloisonnement, purge quotidienne.
 import logger from '@overleaf/logger'
 import { verifierCloisonnement, lireConfig } from './app/src/VisitorRules.mjs'
+import { verifierConversions } from './app/src/ImportRules.mjs'
 
-// Refus de démarrer : en accès public, la compilation cloisonnée est obligatoire.
-const controle = verifierCloisonnement(process.env)
+// Refus de démarrer : en accès public, la compilation cloisonnée est obligatoire ; la conversion
+// de documents (Pandoc) n'est permise que dans les mêmes conditions (docs/PLAN-CONVERSION.md).
+let controle = verifierCloisonnement(process.env)
+if (controle.ok) controle = verifierConversions(process.env)
 if (!controle.ok) {
   logger.fatal({ raison: controle.raison }, 'texlib: démarrage refusé')
   // eslint-disable-next-line no-console
@@ -39,11 +42,13 @@ if (config.actif) {
   }
 
   const { default: pages } = await import('./app/src/PageRouter.mjs')
+  const { default: imports } = await import('./app/src/ImportRouter.mjs')
   TexlibModule = {
     name: 'texlib',
     router: {
       apply(webRouter, privateApiRouter, publicApiRouter) {
         router.apply(webRouter, privateApiRouter, publicApiRouter)
+        imports.apply(webRouter)
         pages.apply(webRouter, privateApiRouter, publicApiRouter)
       },
     },

@@ -1,0 +1,307 @@
+// Import de documents (Word, ODT, RTF, PowerPoint, PDF, Markdown) : règles sans dépendance.
+// Chaque règle a son test (test/unit/ImportRules.test.mjs). Plan : docs/PLAN-CONVERSION.md.
+// La conversion elle-même tourne dans l'image texlib/pandoc (image/pandoc/), en conteneur jetable.
+
+function entier(valeur, defaut, min, max) {
+  const n = Number.parseInt(valeur, 10)
+  if (!Number.isFinite(n)) return defaut
+  return Math.min(max, Math.max(min, n))
+}
+
+export function lireConfigImport(env = process.env) {
+  return {
+    actif: env.ENABLE_PANDOC_CONVERSIONS === 'true',
+    moVisiteur: entier(env.TEXLIB_IMPORT_MO_VISITEUR, 10, 1, 50),
+    moCompte: entier(env.TEXLIB_IMPORT_MO_COMPTE, 25, 1, 50),
+    parHeureVisiteur: entier(env.TEXLIB_IMPORTS_PAR_HEURE_VISITEUR, 5, 1, 100),
+    parHeureCompte: entier(env.TEXLIB_IMPORTS_PAR_HEURE_COMPTE, 20, 1, 500),
+  }
+}
+
+/**
+ * Contrôle de démarrage : la conversion par Pandoc n'est permise que cloisonnée (conteneur jetable,
+ * image TexLib, limites du groupe « conversions »). Sans cloisonnement, le fork lancerait Pandoc
+ * dans le conteneur de l'application.
+ */
+export function verifierConversions(env = process.env) {
+  if (env.ENABLE_PANDOC_CONVERSIONS !== 'true') return { ok: true }
+  if (env.SANDBOXED_COMPILES !== 'true' || env.DOCKER_RUNNER !== 'true') {
+    return { ok: false, raison: 'conversions de documents sans compilation cloisonnée' }
+  }
+  if (!/^texlib\/pandoc:/.test(env.PANDOC_IMAGE || '')) {
+    return { ok: false, raison: 'PANDOC_IMAGE doit être l\'image TexLib (texlib/pandoc:…)' }
+  }
+  let groupe
+  try { groupe = JSON.parse(env.COMPILE_GROUP_DOCKER_CONFIGS || '{}').conversions } catch { groupe = null }
+  if (!groupe || !groupe['HostConfig.PidsLimit'] || !groupe['HostConfig.NanoCpus'] || groupe['HostConfig.AutoRemove'] !== true) {
+    return { ok: false, raison: 'groupe « conversions » sans limites (COMPILE_GROUP_DOCKER_CONFIGS : PidsLimit, NanoCpus, AutoRemove)' }
+  }
+  return { ok: true }
+}
+
+export const FORMATS = {
+  docx: 'Word', odt: 'OpenDocument', rtf: 'RTF', pptx: 'PowerPoint', pdf: 'PDF', markdown: 'Markdown',
+}
+
+/** Format reconnu au contenu (jamais au seul nom), ou null. `debut` : les premiers octets, ou tout le fichier. */
+export function detecterFormat(debut, nomFichier = '') {
+  const b = Buffer.isBuffer(debut) ? debut : Buffer.from(debut || '')
+  if (b.subarray(0, 5).toString('latin1') === '%PDF-') return 'pdf'
+  if (b.subarray(0, 5).toString('latin1') === '{\\rtf') return 'rtf'
+  if (b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04) {
+    const s = b.toString('latin1')
+    if (s.includes('ppt/presentation.xml')) return 'pptx'
+    if (s.includes('word/document.xml')) return 'docx'
+    if (s.includes('application/vnd.oasis.opendocument.text')) return 'odt'
+    return null
+  }
+  if (/\.(md|markdown)$/i.test(nomFichier) && !b.includes(0) && estUtf8(b)) return 'markdown'
+  return null
+}
+
+function estUtf8(b) {
+  try { new TextDecoder('utf-8', { fatal: true }).decode(b); return true } catch { return false }
+}
+
+/** Type demandé au service de conversion du fork : l'image TexLib reconnaît ensuite le vrai format. */
+export function typeFork(format) {
+  return format === 'markdown' ? 'markdown' : 'docx'
+}
+
+export const MODELES_IMPORT = ['article', 'rapport', 'these', 'presentation', 'tel-quel']
+
+/** Modèle cible retenu : une présentation pour PowerPoint, un document sinon. */
+export function modeleCible(format, demande) {
+  if (format === 'pptx') return demande === 'tel-quel' ? 'tel-quel' : 'presentation'
+  if (['article', 'rapport', 'these', 'tel-quel'].includes(demande)) return demande
+  return 'article'
+}
+
+// Les routes d'import du fork sont fermées : tout import passe par /project/new/importer
+// (plafonds de taille et de fréquence, modèle, rapport).
+export function routeImportFork(methode, chemin) {
+  if (String(methode).toUpperCase() !== 'POST') return false
+  return /^\/project\/new\/import-(document|docx)$/.test(String(chemin).split('?')[0].replace(/\/+$/, ''))
+}
+
+// Export d'un projet en Word, Markdown ou HTML (route du fork) : compté dans le même plafond horaire.
+export function routeExportConversion(methode, chemin) {
+  if (String(methode).toUpperCase() !== 'GET') return false
+  return /^\/project\/[a-f0-9]{24}\/download\/conversion\/(docx|markdown|html)$/.test(String(chemin).split('?')[0])
+}
+
+// Refus d'un export au-delà du plafond horaire. L'éditeur du fork demande l'export en JSON
+// (responseFormat=json) et n'affiche un message précis que pour une réponse 422 { error } :
+// on lui renvoie donc une phrase lisible, dans la langue de la personne. Les autres appels gardent 429.
+export function refusExport(parHeure, langue, responseFormat) {
+  if (responseFormat !== 'json') return { statut: 429, corps: { erreur: 'quota_imports', parHeure } }
+  const error = langue === 'en'
+    ? `Limit reached: ${parHeure} conversions per hour (imports and exports together). Please try again later.`
+    : `Limite atteinte : ${parHeure} conversions par heure (imports et exports confondus). Réessayez plus tard.`
+  return { statut: 422, corps: { error } }
+}
+
+export function nomProjet(nomFichier) {
+  const base = String(nomFichier || '').replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '').trim()
+  return (base || 'Document importé').slice(0, 120)
+}
+
+/** Message d'erreur de l'image (« TEXLIB: … ») -> code d'erreur du module. */
+export function codeErreur(message) {
+  const m = String(message || '')
+  if (/PDF sans texte/.test(m)) return 'pdf_sans_texte'
+  if (/format non reconnu|archive illisible/.test(m)) return 'format'
+  if (/PDF illisible/.test(m)) return 'pdf_illisible'
+  return 'echec'
+}
+
+// --- Application du modèle TexLib au document converti -------------------------------------
+
+/** Argument {…} équilibré qui commence à l'indice i (accolade ouvrante), et l'indice de fin. */
+function argument(tex, i) {
+  if (tex[i] !== '{') return null
+  let n = 0
+  for (let j = i; j < tex.length; j++) {
+    if (tex[j] === '\\') { j++; continue }
+    if (tex[j] === '{') n++
+    else if (tex[j] === '}' && --n === 0) return { contenu: tex.slice(i + 1, j), fin: j + 1 }
+  }
+  return null
+}
+
+/** Première occurrence de \nom[…]{…} : son argument, ou null. */
+export function lireCommande(tex, nom) {
+  const re = new RegExp(`\\\\${nom}(?![a-zA-Z])\\s*(\\[[^\\]]*\\])?\\s*`, 'g')
+  const m = re.exec(tex)
+  if (!m) return null
+  const a = argument(tex, m.index + m[0].length)
+  return a ? a.contenu : null
+}
+
+/** Retire toutes les occurrences de \nom[…]{…} (et la fin de ligne qui suit). */
+export function retirerCommande(tex, nom) {
+  const re = new RegExp(`\\\\${nom}(?![a-zA-Z])\\s*(\\[[^\\]]*\\])?\\s*`, 'g')
+  let sortie = '', debut = 0, m
+  while ((m = re.exec(tex))) {
+    const a = argument(tex, m.index + m[0].length)
+    if (!a) continue
+    sortie += tex.slice(debut, m.index)
+    debut = a.fin
+    if (tex[debut] === '\n') debut++
+    re.lastIndex = debut
+  }
+  return sortie + tex.slice(debut)
+}
+
+export function decouper(tex) {
+  const i = tex.indexOf('\\begin{document}')
+  const j = tex.lastIndexOf('\\end{document}')
+  if (i < 0 || j < i) return null
+  return { preambule: tex.slice(0, i), corps: tex.slice(i + '\\begin{document}'.length, j) }
+}
+
+/** Titres d'un cran plus haut, pour les classes à chapitres (rapport, thèse). */
+export function remonterTitres(corps) {
+  if (/\\chapter\*?[[{]/.test(corps) || !/\\section\*?[[{]/.test(corps)) return corps
+  const suite = { section: 'chapter', subsection: 'section', subsubsection: 'subsection', paragraph: 'subsubsection' }
+  return corps.replace(/\\(section|subsection|subsubsection|paragraph)(?=\*?[[{])/g, (_, n) => '\\' + suite[n])
+}
+
+// Ce dont le corps converti a besoin, sans conflit avec le préambule du modèle : un petit paquet
+// ajouté au projet (texlib-import.sty), appelé en une ligne à la fin du préambule.
+export const PAQUET_IMPORT = String.raw`% texlib-import.sty : commandes utilisées par un document importé dans TexLib
+% (Word, ODT, RTF, PowerPoint, Markdown ou PDF converti en LaTeX). Ajouté à l'import ; à garder.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{texlib-import}[2026/12/12 TexLib, import de documents]
+\@ifpackageloaded{amsmath}{}{\RequirePackage{amsmath}}
+\@ifpackageloaded{amssymb}{}{\RequirePackage{amssymb}}
+\@ifpackageloaded{graphicx}{}{\RequirePackage{graphicx}}
+\@ifpackageloaded{longtable}{}{\RequirePackage{longtable}}
+\@ifpackageloaded{booktabs}{}{\RequirePackage{booktabs}}
+\@ifpackageloaded{array}{}{\RequirePackage{array}}
+\@ifpackageloaded{calc}{}{\RequirePackage{calc}}
+\@ifpackageloaded{xcolor}{}{\RequirePackage{xcolor}}
+\@ifpackageloaded{hyperref}{}{\RequirePackage[hidelinks]{hyperref}}
+\@ifundefined{c@none}{\newcounter{none}}{}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\newsavebox\texlib@boite
+% Image réduite à la largeur et à la hauteur de la page si besoin.
+\providecommand*\pandocbounded[1]{%
+  \sbox\texlib@boite{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\texlib@boite+\dp\texlib@boite\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\texlib@boite}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\texlib@boite}\else\usebox{\texlib@boite}\fi}
+\endinput
+`
+
+const APPEL_PAQUET = '\\usepackage{texlib-import} % commandes du document converti (fichier texlib-import.sty)\n'
+
+const SOUL = String.raw`\makeatletter\@ifpackageloaded{soul}{}{\usepackage{soul}}\makeatother
+`
+
+const BIBLATEX = String.raw`\makeatletter\@ifpackageloaded{biblatex}{}{\usepackage[backend=biber]{biblatex}}\makeatother
+\addbibresource{references.bib}
+`
+
+/**
+ * Remplace le préambule produit par Pandoc par celui du modèle TexLib, garde le corps converti.
+ * Rend { tex, bibVide, paquet } : bibVide = le modèle cite references.bib, qu'il faut alors fournir (vide) ;
+ * paquet = texlib-import.sty à ajouter au projet.
+ */
+export function appliquerModele(texPandoc, texModele, { modele, bib = false } = {}) {
+  if (modele === 'tel-quel') return { tex: texPandoc, bibVide: false, paquet: false }
+  const conv = decouper(texPandoc)
+  const mod = decouper(texModele)
+  if (!conv || !mod) return { tex: texPandoc, bibVide: false, paquet: false }
+
+  const titre = lireCommande(conv.preambule, 'title')
+  const auteur = lireCommande(conv.preambule, 'author')
+  const date = lireCommande(conv.preambule, 'date')
+
+  let preambule = mod.preambule
+  for (const c of ['title', 'subtitle', 'author', 'date', 'institute']) preambule = retirerCommande(preambule, c)
+  preambule = preambule.replace(/\s+$/, '\n\n') + APPEL_PAQUET
+  if (/\\(ul|st)\{/.test(conv.corps)) preambule += SOUL
+  const citeBib = /\\addbibresource\{references(\.bib)?\}/.test(preambule)
+  if (bib && !citeBib) preambule += BIBLATEX
+  if (titre) preambule += `\n\\title{${titre}}\n`
+  if (auteur) preambule += `\\author{${auteur}}\n`
+  preambule += `\\date{${date || ''}}\n`
+
+  let corps = conv.corps.replace(/^\s*\\maketitle\s*\n?/, '\n')
+  // Page de titre de Pandoc en Beamer : remplacée par celle du modèle.
+  corps = corps.replace(/^\s*\\frame\{\\titlepage\}\s*\n?/, '\n')
+  let resume = null
+  const r = corps.match(/\\begin\{abstract\}([\s\S]*?)\\end\{abstract\}\n?/)
+  if (r) { resume = r[1].trim(); corps = corps.replace(r[0], '') }
+  corps = corps.replace(/^\s+/, '')
+
+  let tete = ''
+  let fin = ''
+  if (modele === 'article') {
+    tete = (titre ? '\\maketitle\n\n' : '') + (resume ? `\\begin{abstract}\n${resume}\n\\end{abstract}\n\n` : '')
+  } else if (modele === 'rapport') {
+    corps = remonterTitres(corps)
+    tete = (titre ? '\\maketitle\n' : '') + (resume ? `\\begin{abstract}\n${resume}\n\\end{abstract}\n` : '') + '\\tableofcontents\n\n'
+  } else if (modele === 'these') {
+    corps = remonterTitres(corps)
+    tete = '\\frontmatter\n' + (titre ? '\\maketitle\n' : '') +
+      (resume ? `\\chapter*{${/english/.test(mod.preambule) ? 'Abstract' : 'Résumé'}}\n${resume}\n\n` : '') +
+      '\\tableofcontents\n\n\\mainmatter\n\n'
+    if (/\\printbibliography/.test(corps)) {
+      corps = corps.replace(/\\printbibliography(\[[^\]]*\])?\s*/, '')
+      fin = '\n\\backmatter\n\\printbibliography\n'
+    }
+  } else if (modele === 'presentation') {
+    tete = titre ? '\\begin{frame}\n\\titlepage\n\\end{frame}\n\n' : ''
+  }
+  const tex = `${preambule}\n\\begin{document}\n${tete}${corps.replace(/\s+$/, '\n')}${fin}\n\\end{document}\n`
+  return { tex, bibVide: citeBib && !bib, paquet: true }
+}
+
+export const BIB_VIDE = '% Références BibTeX du document (aucune citation automatique trouvée à l\'import).\n% Ajoutez-les ici, puis citez-les avec \\cite{clé}.\n'
+
+// --- Rapport de conversion ----------------------------------------------------------------
+
+const NOMS_MODELES = { article: 'Article', rapport: 'Rapport', these: 'Thèse', presentation: 'Présentation', 'tel-quel': 'tel quel (sans modèle TexLib)' }
+
+function pluriel(n, mot, motPluriel = mot + 's') { return `${n} ${n > 1 ? motPluriel : mot}` }
+
+/** Résumé court pour l'écran, et texte de CONVERSION.md ajouté au projet. */
+export function rapport(stats = {}, { format, modele, nomFichier, date = new Date() } = {}) {
+  const s = { titres: 0, equations: 0, tableaux: 0, figures: 0, images: 0, notes: 0, citations: 0, renvois: 0,
+    bibliographie_texte: 0, listes_tapees: 0, diapositives: 0, faux_titres: [], ...stats }
+  const converti = []
+  if (format === 'pptx') converti.push(pluriel(s.diapositives || s.titres, 'diapositive'))
+  else if (s.titres) converti.push(pluriel(s.titres, 'titre'))
+  if (s.equations) converti.push(pluriel(s.equations, 'équation'))
+  if (s.tableaux) converti.push(pluriel(s.tableaux, 'tableau', 'tableaux'))
+  const images = Math.max(s.figures, s.images)
+  if (images) converti.push(pluriel(images, 'image'))
+  if (s.notes) converti.push(pluriel(s.notes, 'note'))
+  if (s.citations) converti.push(`${pluriel(s.citations, 'citation')} vers references.bib`)
+  if (s.renvois) converti.push(pluriel(s.renvois, 'renvoi'))
+  if (s.resume) converti.push('le résumé')
+  if (s.listes_tapees) converti.push(pluriel(s.listes_tapees, 'liste tapée à la main', 'listes tapées à la main'))
+
+  const verifier = []
+  if (s.faux_titres.length) verifier.push(`Texte en gras transformé en titre : ${s.faux_titres.map(t => `« ${t} »`).join(', ')}.`)
+  if (s.bibliographie_texte) verifier.push(`Bibliographie tapée (${pluriel(s.bibliographie_texte, 'entrée')}) laissée en texte : pour des citations automatiques, saisissez-la dans references.bib.`)
+  if (format === 'pdf') verifier.push('PDF : seul le texte est récupéré. Équations, tableaux, images et mise en page sont à reprendre.')
+  else if (format === 'pptx') verifier.push('PowerPoint : positions libres, animations, SmartArt et thème graphique ne sont pas repris.')
+  else verifier.push('Mise en page : couleurs, sauts de page, zones de texte, en-têtes et pieds de page ne sont pas repris.')
+
+  const langue = s.langue === 'en' ? 'anglais' : s.langue === 'fr' ? 'français' : 'non détectée'
+  const md = [
+    '# Rapport de conversion', '',
+    `Document importé : ${nomFichier || 'sans nom'} (${FORMATS[format] || format}), le ${date.toLocaleDateString('fr-FR')}.`,
+    `Modèle : ${NOMS_MODELES[modele] || modele}. Langue détectée : ${langue}.`, '',
+    '## Converti', '',
+    ...(converti.length ? converti.map(c => `- ${c}`) : ['- le texte']), '',
+    '## À vérifier', '',
+    ...verifier.map(v => `- ${v}`), '',
+    'Ce fichier peut être supprimé.', '',
+  ].join('\n')
+  return { converti, verifier, langue: s.langue || null, markdown: md }
+}

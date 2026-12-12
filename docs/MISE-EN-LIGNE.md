@@ -99,3 +99,13 @@ Compléter et valider les brouillons de `docs/legal/`, les copier dans `/srv/tex
 ```
 docker exec mongo mongosh -quiet sharelatex --eval 'db.projects.updateMany({}, { $set: { "overleaf.history.rangesSupportEnabled": true } })'
 ```
+
+## Import et export de documents (en production depuis le 12/12/2026)
+Testé en local (image 43/43, parcours 39/39). La configuration existante du serveur n'est jamais écrasée par `install.sh` : les réglages s'ajoutent à la main.
+1. Sur le serveur, depuis le dépôt à jour : `docker build -t texlib/pandoc:0.1.0 image/pandoc` (ou relancer `deploy/install.sh /srv/texlib`, qui la construit).
+2. `bash tests/conversion/test-image.sh texlib/pandoc:0.1.0` : 43/43 attendu (moins d'une minute, sans toucher au site).
+3. Dans `/srv/texlib/overleaf-toolkit/config/variables.env` : remplacer `COMPILE_GROUP_DOCKER_CONFIGS` et ajouter le bloc « Conversion de documents » de `deploy/config/variables.env.example` (`ENABLE_PANDOC_CONVERSIONS`, `PANDOC_IMAGE`, `CLSI_CONVERSION_TIMEOUT_SECONDS`, plafonds `TEXLIB_IMPORT…`).
+4. Reconstruire l'image TexLib et redémarrer : `deploy/texlib.sh /srv/texlib up` (le garde-fou vérifie l'image et les limites du groupe `conversions`).
+5. Essai à la main sur https://texlib.fr/tableau : « Importer un document » avec un Word, ouvrir, compiler. Ne pas lancer `tests/conversion/parcours.sh` en production (il remet à zéro des compteurs dans Redis).
+6. Retour arrière : `ENABLE_PANDOC_CONVERSIONS=false`, puis `up`. Le bouton disparaît, les routes d'import du fork restent fermées.
+7. Fait le 12/12/2026 : étapes 1 à 5 passées (image 43/43 sur le serveur, essais réels dans le navigateur). Un export refusé par le plafond horaire s'affiche dans l'éditeur sous « Conversion error details » (titre de l'alerte du fork inchangé).

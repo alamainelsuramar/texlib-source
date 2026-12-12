@@ -54,3 +54,10 @@ test('traductions : chaque texte affiché a sa version anglaise', () => {
   for (const m of CATALOGUE) assert.equal(t[m.description.fr], m.description.en)
   assert.equal(t['Utiliser ce modèle'], 'Use this template')
 })
+
+test('« importer » est réservé à l\'entrée « Importer un document », jamais un nom de modèle', async () => {
+  const { DEMANDE_IMPORT, PAGE_IMPORT } = await import('../../app/src/VisitorRules.mjs')
+  assert.equal(DEMANDE_IMPORT, 'importer')
+  assert.equal(estModeleValide(DEMANDE_IMPORT), false)
+  assert.equal(PAGE_IMPORT, '/tableau#importer-document')
+})

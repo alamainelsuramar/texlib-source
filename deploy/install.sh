@@ -36,4 +36,6 @@ sed "s|IMAGE_TEXLIB|${TEXLIB_IMAGE}|" "$ICI/config/docker-compose.override.yml" 
 docker pull -q "$FORK_IMAGE"
 docker build -q --build-arg "BASE_IMAGE=$FORK_IMAGE" -f "$ICI/../image/Dockerfile" -t "$TEXLIB_IMAGE" "$ICI/.." >/dev/null
 docker pull -q "$TEXLIVE_IMAGE"
+# Image de conversion (Word, ODT, RTF, PowerPoint, PDF -> LaTeX), lancée en conteneur jetable sans réseau.
+docker build -q --build-arg "PANDOC_BASE=$PANDOC_BASE" -t "$TEXLIB_PANDOC_IMAGE" "$ICI/../image/pandoc" >/dev/null
 echo "Installé. Démarrer : deploy/texlib.sh $CIBLE up"

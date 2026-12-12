@@ -36,6 +36,10 @@ export function estModeleValide(nom) {
   return MODELES.includes(nom)
 }
 
+/** « Importer un document » depuis /modeles : session sans compte ouverte sans document, puis fenêtre d'import. */
+export const DEMANDE_IMPORT = 'importer'
+export const PAGE_IMPORT = '/tableau#importer-document'
+
 export function adresseVisiteur(identifiant) {
   if (!/^[a-f0-9]{16,64}$/.test(identifiant)) throw new Error('identifiant visiteur invalide')
   return `visiteur-${identifiant}@${DOMAINE_VISITEUR}`

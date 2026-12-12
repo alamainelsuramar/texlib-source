@@ -36,6 +36,15 @@ preparer; sed -i '/^ALLOWED_COMPILE_GROUPS=/d' "$TMP/tk/config/variables.env"; a
 preparer; sed -i '/^COMPILE_GROUP_DOCKER_CONFIGS=/d' "$TMP/tk/config/variables.env"; attendu 1 "refus sans limite de processus"
 preparer; sed -i 's|^OVERLEAF_SESSION_SECRET=.*|OVERLEAF_SESSION_SECRET=|' "$TMP/tk/config/variables.env"; attendu 1 "refus si secret de session vide"
 preparer; rm "$TMP/tk/config/overleaf.rc"; attendu 1 "refus si overleaf.rc absent"
+V="$TMP/tk/config/variables.env"
+preparer; sed -i '/^PANDOC_IMAGE=/d' "$V"; attendu 1 "conversions : refus sans PANDOC_IMAGE"
+preparer; sed -i 's|^PANDOC_IMAGE=.*|PANDOC_IMAGE=quay.io/sharelatex/pandoc:3.9|' "$V"; attendu 1 "conversions : refus d'une image autre que TexLib"
+preparer; sed -i 's|,"conversions":{[^}]*}||' "$V"; attendu 1 "conversions : refus sans limites du groupe conversions"
+preparer; sed -i 's|"HostConfig.PidsLimit":64||; s|,}|}|' "$V"; attendu 1 "conversions : refus sans limite de processus"
+preparer; sed -i 's|"HostConfig.AutoRemove":true,||' "$V"; attendu 1 "conversions : refus sans suppression des conteneurs"
+preparer; sed -i 's|,"conversions":{[^}]*}||; s|^PANDOC_IMAGE=.*||; s|^ENABLE_PANDOC_CONVERSIONS=.*|ENABLE_PANDOC_CONVERSIONS=false|' "$V"; attendu 0 "conversions désactivées : pas d'exigence"
+grep -q "^PANDOC_IMAGE=$(grep '^TEXLIB_PANDOC_IMAGE=' "$RACINE/deploy/versions.env" | cut -d= -f2)$" "$RACINE/deploy/config/variables.env.example"
+total=$((total+1)); if [ $? = 0 ]; then echo "ok   - PANDOC_IMAGE de l'exemple = TEXLIB_PANDOC_IMAGE de versions.env"; else echo "ÉCHEC - PANDOC_IMAGE et versions.env divergent"; echec=$((echec+1)); fi
 
 echo "$((total-echec))/$total tests réussis"
 [ "$echec" = 0 ]

@@ -73,6 +73,8 @@ C2="$TMP/c2"; nouveau "$C2" these >/dev/null; P2=$(curl -s -b "$C2" "$URL/texlib
 H0=$(mongo "print(db.projects.findOne({_id:ObjectId('$P2')}).overleaf.history.id)")
 ADR="conversion-$RANDOM$RANDOM@exemple.test"
 ok "$(curl -s -b "$C2" -o /dev/null -w '%{http_code}' -H "X-Csrf-Token: $K2" -H 'Content-Type: application/json' -d "{\"email\":\"$ADR\",\"password\":\"court\"}" "$URL/visiteur/garder")" 422 "conversion : mot de passe trop court refusé"
+ok "$(curl -s -b "$C2" -H "X-Csrf-Token: $K2" -H 'Content-Type: application/json' -d "{\"email\":\"$ADR\",\"password\":\"${ADR%@*}-1\"}" "$URL/visiteur/garder")" '{"erreurs":["password_email"]}' "conversion : mot de passe tiré de l'adresse refusé, avec un message"
+ok "$(mongo "print(db.users.findOne({_id:ObjectId('$UID2')}).email)" | grep -c "$ADR")" 0 "mot de passe refusé : l'adresse n'est pas posée sur le compte"
 ok "$(curl -s -b "$C2" -o /dev/null -w '%{http_code}' -H "X-Csrf-Token: $K2" -H 'Content-Type: application/json' -d "{\"email\":\"$ADR\",\"password\":\"phrase-de-test-1\"}" "$URL/visiteur/garder")" 200 "conversion acceptée"
 ok "$(mongo "print(db.users.findOne({_id:ObjectId('$UID2')}).email)")" "$ADR" "même identifiant, nouvelle adresse"
 ok "$(mongo "print(db.projects.countDocuments({owner_ref:ObjectId('$UID2')}))")" 1 "projet conservé"

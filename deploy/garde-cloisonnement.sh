@@ -31,6 +31,17 @@ done
   || refus "OVERLEAF_INVITE_TOKEN_SECRET vide (lancer deploy/install.sh)"
 echo " $(lire ALLOWED_COMPILE_GROUPS "$VARS") " | grep -q " standard "   || refus "ALLOWED_COMPILE_GROUPS doit contenir standard (sinon les limites de compilation sont ignorées)"
 lire COMPILE_GROUP_DOCKER_CONFIGS "$VARS" | grep -q 'HostConfig.PidsLimit'   || refus "COMPILE_GROUP_DOCKER_CONFIGS sans HostConfig.PidsLimit pour le groupe standard"
+# Conversion de documents : Pandoc doit tourner comme une compilation (conteneur jetable, limites).
+if [ "$(lire ENABLE_PANDOC_CONVERSIONS "$VARS")" = "true" ]; then
+  PANDOC=$(lire PANDOC_IMAGE "$VARS")
+  [ -n "$PANDOC" ] || refus "ENABLE_PANDOC_CONVERSIONS sans PANDOC_IMAGE"
+  echo "$PANDOC" | grep -q '^texlib/pandoc:' || refus "PANDOC_IMAGE doit être l'image TexLib (texlib/pandoc:…), construite par install.sh"
+  GROUPE=$(lire COMPILE_GROUP_DOCKER_CONFIGS "$VARS" | grep -o 'conversions:{[^}]*}')
+  [ -n "$GROUPE" ] || refus "conversions activées sans limites pour le groupe conversions (COMPILE_GROUP_DOCKER_CONFIGS)"
+  echo "$GROUPE" | grep -q 'HostConfig.PidsLimit' || refus "groupe conversions sans HostConfig.PidsLimit"
+  echo "$GROUPE" | grep -q 'HostConfig.NanoCpus' || refus "groupe conversions sans HostConfig.NanoCpus"
+  echo "$GROUPE" | grep -q 'HostConfig.AutoRemove:true' || refus "groupe conversions sans HostConfig.AutoRemove (les conteneurs resteraient)"
+fi
 if lire OVERLEAF_SITE_URL "$VARS" | grep -q '^https://'; then
   [ -n "$(lire OVERLEAF_SECURE_COOKIE "$VARS")" ] || refus "site en HTTPS sans OVERLEAF_SECURE_COOKIE"
   lire OVERLEAF_TRUSTED_PROXY_IPS "$VARS" | grep -q 'uniquelocal'     || refus "site en HTTPS sans OVERLEAF_TRUSTED_PROXY_IPS=loopback,uniquelocal : toutes les IP seraient confondues"
@@ -44,5 +55,9 @@ if [ "$MODE" = "--apres-demarrage" ]; then
   echo "$env" | grep -qx 'DOCKER_RUNNER=true' || refus "le conteneur tourne sans DOCKER_RUNNER=true"
   docker inspect "$CONTENEUR" --format '{{range .Mounts}}{{.Destination}} {{end}}' | grep -q '/var/run/docker.sock' \
     || refus "le socket Docker n'est pas monté : pas de conteneurs de compilation"
+  if echo "$env" | grep -qx 'ENABLE_PANDOC_CONVERSIONS=true'; then
+    img=$(echo "$env" | grep '^PANDOC_IMAGE=' | cut -d= -f2-)
+    docker image inspect "$img" >/dev/null 2>&1 || refus "image de conversion $img absente (lancer deploy/install.sh)"
+  fi
 fi
 echo "Cloisonnement : conforme${MODE:+ ($MODE)}"

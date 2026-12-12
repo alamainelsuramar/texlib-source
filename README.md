@@ -43,7 +43,7 @@ deploy/texlib.sh /srv/texlib status | logs web | stop
 
 ## Garde-fou
 
-`deploy/garde-cloisonnement.sh` refuse le démarrage si la compilation n'est pas cloisonnée (`SERVER_PRO`, `SIBLING_CONTAINERS_ENABLED`, `SANDBOXED_COMPILES`, `DOCKER_RUNNER`), si `-shell-escape` est ajouté, si aucune image TeX Live n'est déclarée, si les limites de compilation manquent (`ALLOWED_COMPILE_GROUPS`, `COMPILE_GROUP_DOCKER_CONFIGS`), si un secret est vide, ou si un site HTTPS n'a ni cookie sécurisé ni proxy de confiance. Le module refuse aussi de démarrer en accès public sans cloisonnement, et sans secret de session stable.
+`deploy/garde-cloisonnement.sh` refuse le démarrage si la compilation n'est pas cloisonnée (`SERVER_PRO`, `SIBLING_CONTAINERS_ENABLED`, `SANDBOXED_COMPILES`, `DOCKER_RUNNER`), si `-shell-escape` est ajouté, si aucune image TeX Live n'est déclarée, si les limites de compilation manquent (`ALLOWED_COMPILE_GROUPS`, `COMPILE_GROUP_DOCKER_CONFIGS`), si un secret est vide, si un site HTTPS n'a ni cookie sécurisé ni proxy de confiance, ou si la conversion de documents est activée sans image TexLib ni limites pour le groupe `conversions`. Le module refuse aussi de démarrer en accès public sans cloisonnement, et sans secret de session stable.
 
 ## Réglages du module
 
@@ -62,16 +62,24 @@ deploy/texlib.sh /srv/texlib status | logs web | stop
 | `TEXLIB_SAUVEGARDE_FREQUENCE`, `TEXLIB_HEBERGEMENT_LIEU` | vides | Valeurs des garanties correspondantes |
 | `TEXLIB_SOURCE_URL` | dépôt du fork | Lien « Code source » (AGPL) |
 | `TEXLIB_LEGAL_DIR` | vide | Textes légaux publiés |
+| `TEXLIB_IMPORT_MO_VISITEUR`, `TEXLIB_IMPORT_MO_COMPTE` | 10, 25 | Taille d'un document importé (Mo) |
+| `TEXLIB_IMPORTS_PAR_HEURE_VISITEUR`, `TEXLIB_IMPORTS_PAR_HEURE_COMPTE` | 5, 20 | Conversions par heure (import et export Word, Markdown, HTML) |
+
+## Import de documents
+
+« Importer un document » sur `/tableau` : Word, OpenDocument, RTF, PowerPoint, Markdown ou PDF, converti en LaTeX dans le modèle choisi (article, rapport, thèse ; Beamer pour PowerPoint), avec un rapport `CONVERSION.md`. La conversion tourne dans l'image `texlib/pandoc` (`image/pandoc/`), en conteneur jetable sans réseau, comme une compilation. Activation : `ENABLE_PANDOC_CONVERSIONS`, `PANDOC_IMAGE` (voir `deploy/config/variables.env.example`). Plan et mesures : `docs/PLAN-CONVERSION.md`.
 
 ## Tests
 
 ```bash
-node --test module/texlib/test/unit/*.test.mjs        # règles du module (25)
-bash tests/modeles/test-modeles.sh                     # chaque modèle compile dès la première passe (5)
-bash tests/deploy/test-garde-cloisonnement.sh           # garde-fou (16)
+node --test module/texlib/test/unit/*.test.mjs        # règles du module (61)
+bash tests/modeles/test-modeles.sh                     # chaque modèle compile dès la première passe (24)
+bash tests/deploy/test-garde-cloisonnement.sh           # garde-fou (23)
 bash tests/securite/compile.sh lecture tests/securite/t-lecture.tex   # isolation, instance démarrée
-bash tests/visiteur/parcours.sh [url]                   # parcours visiteur (44), instance démarrée
+bash tests/visiteur/parcours.sh [url]                   # parcours visiteur (47), instance démarrée
 bash tests/deploy/test-sauvegarde.sh <toolkit>          # sauvegarde et restauration (9), données de test
+bash tests/conversion/test-image.sh [image] [--compiler] # image de conversion (43 ; 47 avec --compiler), sans instance
+bash tests/conversion/parcours.sh [url]                 # import et export (39), instance locale démarrée
 ```
 
 ## Développement sur Windows

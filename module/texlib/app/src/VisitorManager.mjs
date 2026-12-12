@@ -128,6 +128,13 @@ export async function convertir(userId, donnees) {
   if (await User.exists({ email: v.email })) return { ok: false, erreurs: ['email_pris'] }
   const user = await User.findById(userId).exec()
   if (!user || !(await estVisiteur(userId))) return { ok: false, erreurs: ['pas_visiteur'] }
+  // Règles de mot de passe du logiciel d'origine, vérifiées avant toute écriture :
+  // sinon l'adresse serait posée sur un compte encore visiteur.
+  const refus = AuthenticationManager.validatePassword(donnees.password, v.email)
+  if (refus) {
+    const code = refus.info?.code
+    return { ok: false, erreurs: [code === 'contains_email' || code === 'too_similar' ? 'password_email' : 'password'] }
+  }
   const reversedHostname = v.email.split('@')[1].split('').reverse().join('')
   await User.updateOne(
     { _id: user._id },

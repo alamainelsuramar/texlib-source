@@ -18,3 +18,9 @@ Aucune source du fork n'est modifiée. Les retouches ci-dessous s'appliquent **d
 ## Paquet français de l'éditeur : nouveau nom à chaque construction (10/12/2026)
 - `image/appliquer-traductions.js` écrit le paquet `fr-json` complété sous un nouveau nom (empreinte du contenu) et met à jour `public/manifest.json`. Sous l'ancien nom, les navigateurs gardaient en cache la version d'origine, avec des menus restés en anglais (File, Insert, View, Undo…).
 - « None », écrit en dur dans deux réglages de l'éditeur, s'affiche « Aucun » en français.
+
+## Conversion de documents : aucune retouche, deux dépendances à revérifier (12/12/2026)
+- L'import passe par l'image `texlib/pandoc` (`image/pandoc/`), pas par une modification du fork. Son enveloppe `/usr/local/sbin/pandoc` s'appuie sur deux comportements du fork, à revérifier à chaque mise à jour :
+  - `services/clsi/app/js/DockerRunner.mjs` impose au conteneur un `PATH` qui commence par `/usr/local/sbin` ;
+  - `services/clsi/app/js/ConversionManager.js` lance l'import par `pandoc input.docx …` ou `pandoc input.md …`, et l'export par d'autres arguments (transmis tels quels).
+- `bash tests/conversion/test-image.sh` reproduit ces appels ; `bash tests/conversion/parcours.sh` les vérifie dans l'instance.

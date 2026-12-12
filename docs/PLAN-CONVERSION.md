@@ -4,6 +4,26 @@
 
 Sources : code du fork dans l'image locale `texlib/texlib:dev` (tag `v6.3.4-ext-v5.2`), wiki du fork (pages « Extended CE: Pandoc Conversion », « Environment Variables », « Sandboxed Compiles »), essais en local le 12/12 (§ 2).
 
+## 0. État au 12/12/2026 au soir : réalisé en local, pas en production
+
+Feu vert du responsable (« go sur tout ce qui peut l'être »). Fait et testé sur l'instance locale ; la mise en production reste à sa main (`docs/MISE-EN-LIGNE.md`, dernière section).
+
+| Phase | État | Où |
+|---|---|---|
+| W0. Vérification | Fait (documents d'essai fabriqués ; un vrai Word d'auteur reste à essayer) | `tests/conversion/documents/`, `fabriquer.py` |
+| W1. Activation sûre | Fait : groupe `conversions` limité, garde-fou et contrôle de démarrage, plafonds de taille et par heure (import et export), routes d'import du fork fermées | `deploy/`, `ImportRules.mjs`, `ImportRouter.mjs` |
+| W2. Bouton « Importer » | Fait : fenêtre sur `/tableau` (jour, nuit, français, anglais, mobile) ; bouton « Importer un document » sur `/modeles`, qui ouvre une session sans compte sans créer de document vide | `tableau.html`, `modeles.html`, `texlib-app.js` |
+| W3. Structuration TexLib | Fait : faux titres, numéros tapés, listes tapées, étiquettes lisibles, renvois figure/tableau, résumé, langue détectée, modèle Article/Rapport/Thèse/Tel quel, paquet `texlib-import.sty`, rapport `CONVERSION.md` | `image/pandoc/texlib.lua`, `ImportRules.mjs` |
+| W4. Autres formats | Fait : ODT, RTF, Markdown, PowerPoint → Beamer, format reconnu au contenu | `image/pandoc/pandoc-texlib.sh` |
+| W5. Bibliographie | Fait et essayé pour Zotero, Mendeley et EndNote. Clés lisibles `nomannée` (`neville2011`, puis `neville2011b`) | `image/pandoc/cles.lua` |
+| P0. Étude PDF | Fait pour `pdftotext` et Docling (§ 6) ; GROBID non mesuré | |
+| P1. PDF en texte | Fait : texte, paragraphes recollés, titres numérotés retrouvés, PDF scanné refusé avec un message clair | `image/pandoc/texte.lua` |
+| P2. PDF structuré | Non fait : attend un serveur plus grand (mesures § 6) | |
+
+Tests (12/12 au soir, branche à jour de `main`) : image 43/43, et 47/47 avec la compilation LuaLaTeX (`tests/conversion/test-image.sh`, dont bombe de décompression et exécutable renommé) ; parcours sur l'instance 39/39 (`tests/conversion/parcours.sh`) ; unitaires 61/61 ; garde-fou 23/23 ; modèles 24/24 ; parcours visiteur 47/47 ; isolation (lecture, write18, boucle) inchangée.
+
+Reste hors de portée sans le responsable : un vrai Word d'auteur à essayer, la mesure de GROBID, le PDF structuré (P2, serveur plus grand) et la mise en production.
+
 ## 1. Constat : le fork sait déjà importer un Word
 
 | Élément | Ce que fait le fork | Où (vérifié) |
@@ -91,7 +111,7 @@ Règle absolue du projet : rien de ce qu'envoie un inconnu ne s'exécute hors d'
 ## 5. Interface
 
 - **`/tableau`** : à côté de « Nouveau document », un bouton secondaire « Importer un document » (Word, ODT, RTF, Markdown, PowerPoint). Une fenêtre : glisser le fichier, choisir le modèle cible (Article, Rapport, Thèse, Présentation pour un PPTX, Tel quel), la langue (français ou anglais) ; puis « Convertir ». Pendant la conversion, une barre d'état ; à la fin, le rapport (§ 3, point 7) et « Ouvrir dans l'éditeur ».
-- **`/modeles`** : une ligne « Vous avez déjà un document Word ? Importez-le » renvoyant à la même fenêtre. Une autre session modifie `modeles.html` en ce moment : ce lien sera ajouté après la fusion de son travail.
+- **`/modeles`** : une ligne « Vous avez déjà un document Word ? Importez-le » renvoyant à la même fenêtre. Fait le 12/12 (bouton « Importer un document » à côté de « Document vide »).
 - **Accueil** : une mention dans la liste des usages, seulement quand la fonction sera en ligne et testée.
 - **Éditeur** : l'export Word, Markdown et HTML du fork apparaît dans le menu dès l'activation ; à traduire (`image/traductions/fr.json`) et à vérifier.
 - Selon `docs/DESIGN.md` : direction B, aucune icône décorative, textes en français avec leur équivalent anglais dans `texlib-langue.js`.
@@ -106,6 +126,13 @@ Un PDF n'est pas un document structuré : c'est un dessin de caractères posés 
 | Texte structuré | **Docling** (IBM, MIT, fonctionne sans carte graphique) ; Marker (code GPL, poids sous licence restrictive pour un usage commercial) | Titres, paragraphes, listes, tableaux, images, en Markdown, puis Pandoc → LaTeX. Équations : partielles | Élevé : modèles de plusieurs centaines de Mo en mémoire, plusieurs secondes par page sur processeur (à mesurer). Un article de 20 pages occuperait le serveur une à plusieurs minutes |
 | Articles scientifiques et équations | Nougat (code MIT, **poids non commerciaux**, plus maintenu) ; GROBID (Apache 2.0, Java) pour les métadonnées et la **bibliographie → BibTeX** ; LaTeX-OCR (MIT) pour une équation en image | Article complet avec équations (Nougat), ou seulement références et métadonnées (GROBID) | Très élevé sans carte graphique (Nougat) ; GROBID demande plusieurs Go de mémoire |
 | PDF scanné | Tesseract (Apache 2.0) | Texte reconnu, qualité variable | Élevé, plusieurs secondes par page |
+
+**Mesures du 12/12/2026** (poste local, conteneur limité à 2 processeurs et 3 Go, comme le VPS) :
+
+| Outil | Installation | Temps | Mémoire | Qualité sur nos essais |
+|---|---|---|---|---|
+| `pdftotext` (dans `texlib/pandoc`) | quelques Mo | moins d'une seconde | négligeable | Texte juste, titres numérotés retrouvés par notre lecteur ; ni équation, ni tableau, ni image |
+| Docling 2.158 | 1,8 Go de bibliothèques + 506 Mo de modèles | 41 à 49 s pour un PDF de 1 à 3 pages (chargement des modèles compris) | 1,2 à 1,5 Go | Titres, listes, tableau et image retrouvés ; équations non décodées (« formula-not-decoded ») sans le module de formules, plus lourd encore |
 
 Conclusions :
 - Sur le serveur actuel, seul le **texte brut** est raisonnable, présenté comme « point de départ » : utile pour récupérer le texte d'un vieux PDF, pas pour retrouver un document.
@@ -133,6 +160,13 @@ Chaque phase se termine par un point d'arrêt : résumé, puis décision.
 Hors périmètre : conversion fidèle à la mise en page (positions exactes, polices, couleurs), animations PowerPoint, PDF scannés de mauvaise qualité, tout service d'IA extérieur.
 
 ## 8. Décisions attendues du responsable
+
+Décisions restantes après la réalisation du 12/12 :
+- **Mise en production** de l'import (procédure prête, `docs/MISE-EN-LIGNE.md`) : action du responsable.
+- **Plafonds** retenus par défaut : visiteur 10 Mo et 5 conversions par heure, compte 25 Mo et 20 par heure (import et export confondus). À confirmer.
+- **PDF structuré (P2)** : Docling demande environ 1,5 Go de mémoire et 45 s par document : pas sur le VPS actuel.
+
+Décisions initiales (étude du matin) :
 
 - **Feu vert pour W0 et W1** (proposé), puis W2 et W3 : l'import Word est la demande la plus utile et la moins chère.
 - **Visiteurs** : autorisés à importer (proposé, dans leur quota de projets), avec 10 Mo et 5 conversions par heure ; comptes : 25 Mo et 20 par heure. À ajuster.
