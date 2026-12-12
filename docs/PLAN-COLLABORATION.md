@@ -1,6 +1,6 @@
 # TexLib : travail à plusieurs, fonctions avancées et galerie de modèles
 
-Proposition du 12 décembre 2026, à valider. **C0 et C1 faits le 12/12** (en local, déploiement à valider) : résultats dans `docs/DECISIONS.md`. Sources : README et wiki du fork au tag `v6.3.4-ext-v5.2`, configuration de production lue le même jour.
+Proposition du 12 décembre 2026, à valider. **C0 et C1 faits et en ligne le 12/12** : résultats dans `docs/DECISIONS.md`. Sources : README et wiki du fork au tag `v6.3.4-ext-v5.2`, configuration de production lue le même jour.
 
 ## 1. Constat : l'essentiel existe déjà dans le fork
 
