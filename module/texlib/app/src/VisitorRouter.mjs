@@ -6,7 +6,7 @@ import { RateLimiter } from '../../../../app/src/infrastructure/RateLimiter.mjs'
 import PageController from './PageController.mjs'
 import VisitorController from './VisitorController.mjs'
 import VisitorManager from './VisitorManager.mjs'
-import { peutCreerProjet, routeCompile, routeCreeProjet, routeInterditeVisiteur } from './VisitorRules.mjs'
+import { lienEcritureVisiteur, peutCreerProjet, routeCompile, routeCreeProjet, routeInterditeVisiteur, routeInvitation } from './VisitorRules.mjs'
 
 const { config } = VisitorManager
 const HEURE_MS = 60 * 60 * 1000
@@ -16,6 +16,8 @@ const limites = {
   creation: new RateLimiter('texlib-visitor-create', { points: config.creationsParHeureParIp, duration: 3600 }),
   compilation: new RateLimiter('texlib-visitor-compile', { points: config.compilationsParHeure, duration: 3600 }),
   conversion: new RateLimiter('texlib-visitor-convert', { points: 5, duration: 600 }),
+  // Comptes : invitations par e-mail, par utilisateur (en plus du plafond du fork).
+  invitation: new RateLimiter('texlib-invitations', { points: config.invitationsParHeure, duration: 3600 }),
 }
 
 // Cache court du statut visiteur, pour ne pas interroger Mongo à chaque requête.
@@ -38,10 +40,24 @@ export async function gardeVisiteur(req, res, next) {
   let userId
   try {
     userId = SessionManager.getLoggedInUserId(req.session)
-    if (!userId || !(await estVisiteurEnCache(userId))) return next()
+    if (!userId) return next()
+    if (routeInvitation(req.method, req.path)) {
+      try {
+        await limites.invitation.consume(String(userId), 1, { method: 'userId' })
+      } catch {
+        return res.status(429).json({ erreur: 'quota_invitations', message: `Au plus ${config.invitationsParHeure} invitations par heure.` })
+      }
+    }
+    if (!(await estVisiteurEnCache(userId))) return next()
 
     if (routeInterditeVisiteur(req.method, req.path, req.body)) {
       return res.status(403).json({ erreur: 'reserve_aux_comptes', message: 'Créez un compte pour partager ou gérer vos adresses.' })
+    }
+    if (lienEcritureVisiteur(req.method, req.path)) {
+      if (req.method === 'POST') {
+        return res.status(403).json({ erreur: 'ecriture_reservee_aux_comptes', message: 'Créez un compte pour modifier ce document à plusieurs.' })
+      }
+      return PageController.lienEcritureVisiteur(req, res)
     }
     if (routeCreeProjet(req.method, req.path)) {
       const n = await VisitorManager.nombreProjets(userId)

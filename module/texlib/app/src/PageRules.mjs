@@ -5,6 +5,15 @@ import { validerConversion } from './VisitorRules.mjs'
  * Garanties affichées sur l'accueil : seulement celles qui sont vraies et testées.
  * Le dossier l'exige : « aucune n'est affichée en production avant d'être vraie et testée ».
  */
+/** Invitations à rejoindre un projet, en attente : tirées des notifications du fork. */
+export function invitationsEnAttente(notifications = []) {
+  return (Array.isArray(notifications) ? notifications : [])
+    .filter(n => n && n.templateKey === 'notification_project_invite' && n.messageOpts)
+    .map(n => n.messageOpts)
+    .filter(o => /^[a-f0-9]{24}$/.test(String(o.projectId)) && /^[a-f0-9]{16,128}$/.test(String(o.token)))
+    .map(o => ({ projet: String(o.projectName || 'Document'), de: String(o.userName || ''), lien: `/project/${o.projectId}/invite/token/${o.token}` }))
+}
+
 export function lireConfigPages(env = process.env) {
   const liste = (env.TEXLIB_GARANTIES ?? 'cloisonnement,prives,source').split(',').map(s => s.trim()).filter(Boolean)
   return {

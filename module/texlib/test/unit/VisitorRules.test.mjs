@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   adresseVisiteur, dateExpiration, estAdresseVisiteur, estExpire, estModeleValide, joursRestants,
-  lireConfig, peutCreerProjet, routeCompile, routeCreeProjet, routeInterditeVisiteur,
+  lienEcritureVisiteur, lireConfig, peutCreerProjet, routeCompile, routeCreeProjet, routeInterditeVisiteur, routeInvitation,
   validerConversion, verifierCloisonnement,
 } from '../../app/src/VisitorRules.mjs'
 
@@ -129,4 +129,31 @@ test('visiteur : /user/settings permis pour les seules préférences d’afficha
 test('activation : un navigateur en session visiteur peut activer un compte par son lien (mot de passe choisi)', () => {
   assert.equal(routeInterditeVisiteur('POST', '/user/password/set'), false)
   assert.equal(routeInterditeVisiteur('POST', '/user/password/update'), true)
+})
+
+test('visiteur : le lien de partage en écriture est réservé aux comptes, le lien en lecture reste ouvert', () => {
+  assert.equal(lienEcritureVisiteur('GET', '/7328724113nfrtqyhdpyjs'), true)
+  assert.equal(lienEcritureVisiteur('POST', '/7328724113nfrtqyhdpyjs/grant'), true)
+  assert.equal(lienEcritureVisiteur('GET', '/7328724113nfrtqyhdpyjs?x=1'), true)
+  assert.equal(lienEcritureVisiteur('GET', '/read/nxxsbfmgjvzk'), false)
+  assert.equal(lienEcritureVisiteur('POST', '/read/nxxsbfmgjvzk/grant'), false)
+  assert.equal(lienEcritureVisiteur('GET', '/tableau'), false)
+  assert.equal(lienEcritureVisiteur('GET', '/project/6b1d58e66a2baf8b7b447483'), false)
+  assert.equal(lienEcritureVisiteur('DELETE', '/7328724113nfrtqyhdpyjs'), false)
+})
+
+test('comptes : 10 coauteurs et 20 invitations par heure par défaut, bornés', () => {
+  assert.equal(lireConfig({}).maxCoauteurs, 10)
+  assert.equal(lireConfig({}).invitationsParHeure, 20)
+  assert.equal(lireConfig({ TEXLIB_MAX_COAUTEURS: '0' }).maxCoauteurs, 1)
+  assert.equal(lireConfig({ TEXLIB_INVITATIONS_PAR_HEURE: '99999' }).invitationsParHeure, 500)
+  assert.equal(lireConfig({ TEXLIB_MAX_COAUTEURS: 'x' }).maxCoauteurs, 10)
+})
+
+test('comptes : seule l\'invitation par e-mail est soumise au plafond d\'invitations', () => {
+  assert.equal(routeInvitation('POST', '/project/6b1d58e66a2baf8b7b447483/invite'), true)
+  assert.equal(routeInvitation('GET', '/project/6b1d58e66a2baf8b7b447483/invite'), false)
+  assert.equal(routeInvitation('POST', '/project/6b1d58e66a2baf8b7b447483/invite/token/abc/accept'), false)
+  assert.equal(routeInvitation('POST', '/project/6b1d58e66a2baf8b7b447483/invites'), false)
+  assert.equal(routeInvitation('POST', '/project/x/invite'), false)
 })

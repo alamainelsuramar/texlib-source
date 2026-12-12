@@ -93,3 +93,9 @@ Compléter et valider les brouillons de `docs/legal/`, les copier dans `/srv/tex
 - Tests sur le serveur : garde-fou 16/16, isolation (lecture illisible, write18 bloqué, boucle arrêtée), parcours visiteur 45/45 sur https://texlib.fr.
 - Sauvegarde chiffrée chaque nuit à 2 h 15 (14 gardées) dans /srv/sauvegardes, plus la sauvegarde quotidienne du VPS par OVH. Clé et configuration copiées hors du serveur (dossier privé du poste du responsable).
 - Reste au responsable : publier les textes légaux (pages « en préparation » d'ici là), créer la boîte contact@texlib.fr et son mot de passe SMTP (mot de passe oublié), essai de restauration complet avant d'afficher la garantie « sauvegardes ».
+
+## Restauration de l'historique (12/12/2026)
+`OVERLEAF_HISTORY_RESTORE=true` dans `variables.env` ajoute « Restaurer le projet à cette version » dans l'historique. Pour les projets créés avant ce réglage, une fois :
+```
+docker exec mongo mongosh -quiet sharelatex --eval 'db.projects.updateMany({}, { $set: { "overleaf.history.rangesSupportEnabled": true } })'
+```

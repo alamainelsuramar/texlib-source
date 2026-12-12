@@ -82,6 +82,9 @@
 }
 
 /* Bascules Jour | Nuit et FR | EN (editeur.js), en haut à droite de la barre de l'éditeur */
+/* La barre de l'éditeur laisse la place des bascules (fixes, à droite) : sans cela, elles recouvraient
+   la présence des coauteurs, l'historique et « Partager ». Largeur mesurée : 173 px en français. */
+.ide-redesign-toolbar { padding-right: 236px !important; }
 #texlib-bascules {
   position: fixed; top: 7px; right: 52px; z-index: 1000; display: flex; gap: 8px;
   font: 600 12px/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .04em;

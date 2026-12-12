@@ -23,6 +23,10 @@ export function lireConfig(env = process.env) {
     dureeCompilation: entier(env.TEXLIB_VISITOR_COMPILE_TIMEOUT, 60, 10, 600),
     creationsParHeureParIp: entier(env.TEXLIB_VISITOR_CREATIONS_PER_HOUR_PER_IP, 5, 1, 100),
     heurePurge: entier(env.TEXLIB_VISITOR_PURGE_HOUR, 3, 0, 23),
+    // Comptes : coauteurs en écriture par projet (la lecture seule n'est pas comptée) et invitations
+    // envoyées par heure (chaque invitation part par e-mail depuis texlib.fr : anti-pourriel).
+    maxCoauteurs: entier(env.TEXLIB_MAX_COAUTEURS, 10, 1, 100),
+    invitationsParHeure: entier(env.TEXLIB_INVITATIONS_PAR_HEURE, 20, 1, 500),
   }
 }
 
@@ -95,6 +99,22 @@ export function routeInterditeVisiteur(methode, chemin, corps) {
   const propre = String(chemin).split('?')[0].replace(/\/+$/, '') || '/'
   if (propre === '/user/settings' && reglagesEditeurSeulement(corps)) return false
   return ROUTES_INTERDITES.some(re => re.test(propre))
+}
+
+// Lien de partage en écriture (jeton du fork : chiffres puis 6 à 12 lettres) : un visiteur ne rejoint
+// un projet qu'en lecture ; pour écrire à plusieurs, il crée un compte. Le lien en lecture (/read/…) reste ouvert.
+const LIEN_ECRITURE = /^\/[0-9]+[a-z]{6,12}(\/grant)?$/
+
+export function lienEcritureVisiteur(methode, chemin) {
+  if (!['GET', 'HEAD', 'POST'].includes(String(methode).toUpperCase())) return false
+  const propre = String(chemin).split('?')[0].replace(/\/+$/, '')
+  return LIEN_ECRITURE.test(propre)
+}
+
+// Invitation d'un coauteur par e-mail : soumise au plafond d'invitations, pour tous les comptes.
+export function routeInvitation(methode, chemin) {
+  if (String(methode).toUpperCase() !== 'POST') return false
+  return /^\/project\/[a-f0-9]{24}\/invite$/.test(String(chemin).split('?')[0].replace(/\/+$/, ''))
 }
 
 // Routes qui créent un projet : soumises au quota de projets.

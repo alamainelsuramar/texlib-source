@@ -8,11 +8,12 @@ import SessionManager from '../../../../app/src/Features/Authentication/SessionM
 import AuthenticationController from '../../../../app/src/Features/Authentication/AuthenticationController.mjs'
 import AuthenticationManager from '../../../../app/src/Features/Authentication/AuthenticationManager.mjs'
 import UserCreator from '../../../../app/src/Features/User/UserCreator.mjs'
+import NotificationsHandler from '../../../../app/src/Features/Notifications/NotificationsHandler.mjs'
 import ProjectGetter from '../../../../app/src/Features/Project/ProjectGetter.mjs'
 import { User } from '../../../../app/src/models/User.mjs'
 import VisitorManager from './VisitorManager.mjs'
 import { joursRestants } from './VisitorRules.mjs'
-import { filtrerDon, filtrerGaranties, lireConfigPages, politiqueSecurite, remplir, validerInscription } from './PageRules.mjs'
+import { invitationsEnAttente, filtrerDon, filtrerGaranties, lireConfigPages, politiqueSecurite, remplir, validerInscription } from './PageRules.mjs'
 
 const ICI = Path.dirname(fileURLToPath(import.meta.url))
 export const DOSSIER_PAGES = Path.resolve(ICI, '../../pages')
@@ -127,7 +128,12 @@ export async function apiProjets(req, res) {
       }
     })
     .sort((a, b) => new Date(b.modifie) - new Date(a.modifie))
-  const reponse = { visiteur: session === 'visiteur', projets }
+  const reponse = { visiteur: session === 'visiteur', projets, invitations: [] }
+  if (session !== 'visiteur') {
+    try {
+      reponse.invitations = invitationsEnAttente(await NotificationsHandler.promises.getUserNotifications(userId))
+    } catch (err) { logger.warn({ err, userId }, 'texlib: invitations non lues') }
+  }
   if (session === 'visiteur') {
     const f = await VisitorManager.fiche(userId)
     reponse.joursRestants = joursRestants(f.expiresAt)
@@ -173,4 +179,14 @@ export async function nouveauDocument(req, res) {
   envoyerPage(req, res, 'legal.html', (await etatSession(req)).session, { titre: 'Nouveau document', contenu })
 }
 
-export default { accueil, pageAccueil, modeles, inscription, tableau, legal, apiProjets, inscrire, nouveauDocument }
+/** Visiteur arrivé par un lien de partage en écriture : écrire à plusieurs demande un compte. */
+export async function lienEcritureVisiteur(req, res) {
+  const contenu = `<p class="chapeau">Ce lien permet de <b>modifier</b> le document avec son auteur. Écrire à plusieurs demande un compte : il est gratuit, et les documents que vous avez ouverts dans ce navigateur y sont gardés.</p>
+<p>Si l'auteur vous a aussi transmis un lien en lecture, il s'ouvre sans compte.</p>
+<p style="margin-top:32px"><a class="btn btn-grand" href="/inscription">Créer un compte</a>
+<a class="btn btn-second" href="/inscription#connexion" style="margin-left:12px">J'ai déjà un compte</a></p>`
+  res.status(403)
+  envoyerPage(req, res, 'legal.html', (await etatSession(req)).session, { titre: 'Rejoindre ce document', contenu })
+}
+
+export default { lienEcritureVisiteur, accueil, pageAccueil, modeles, inscription, tableau, legal, apiProjets, inscrire, nouveauDocument }

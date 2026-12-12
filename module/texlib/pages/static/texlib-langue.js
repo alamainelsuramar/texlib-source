@@ -5,6 +5,7 @@
   var EN = {
     // Navigation, en-tête, pied de page
     // Appel au don
+    'Invitations': 'Invitations', 'vous invite à rejoindre': 'invites you to join', 'Invitation à rejoindre': 'Invitation to join', "Voir l'invitation": 'View invitation',
     'Soutenir TexLib': 'Support TexLib', 'Un projet autoporté': 'A self-funded project', 'Faire un don': 'Donate',
     'Du montant de votre choix.': 'Any amount you choose.', 'Un projet autoporté.': 'A self-funded project.',
     'TexLib est gratuit, sans publicité, et ne revend aucune donnée. Il ne reçoit aucun financement extérieur : le serveur, les sauvegardes et l\'entretien reposent sur ses seuls moyens.':

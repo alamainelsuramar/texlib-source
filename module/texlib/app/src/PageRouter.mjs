@@ -56,9 +56,9 @@ export default {
       pageHtml(req) && !('classique' in req.query) ? res.redirect('/tableau') : next()
     )
 
-    // Éditeur du fork : on ajoute notre habillage à la page rendue, sans toucher au cœur.
-    webRouter.get('/project/:Project_id', (req, res, next) => {
-      if (!pageHtml(req) || !/^[a-f0-9]{24}$/.test(req.params.Project_id)) return next()
+    // Éditeur du fork, et page « Vous rejoignez » d'un lien en lecture : on ajoute notre habillage
+    // à la page rendue, sans toucher au cœur.
+    const habiller = (req, res, next) => {
       const render = res.render.bind(res)
       res.render = (vue, locals, cb) => {
         if (typeof locals === 'function') { cb = locals; locals = {} }
@@ -72,7 +72,13 @@ export default {
         })
       }
       next()
-    })
+    }
+    webRouter.get('/project/:Project_id', (req, res, next) =>
+      pageHtml(req) && /^[a-f0-9]{24}$/.test(req.params.Project_id) ? habiller(req, res, next) : next()
+    )
+    webRouter.get('/read/:jeton', (req, res, next) =>
+      pageHtml(req) && /^[a-z]{12}$/.test(req.params.jeton) ? habiller(req, res, next) : next()
+    )
 
     for (const p of ['/', '/accueil', '/modeles', '/inscription', '/tableau']) {
       AuthenticationController.addEndpointToLoginWhitelist(p)

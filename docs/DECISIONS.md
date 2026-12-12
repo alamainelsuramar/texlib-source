@@ -231,3 +231,37 @@ Valeurs prudentes proposées, à revoir après les premiers usages.
 ## Documents dans la langue choisie (10/12/2026)
 - Chaque modèle a sa version anglaise dans `templates/<modèle>/en/` (babel `english`, textes traduits). Avec FR | EN sur EN (cookie `texlib-langue`), un nouveau document part du modèle anglais et prend un nom anglais (« Report 10 Dec 2026 »). Les documents déjà créés ne changent pas : leur contenu appartient à leur auteur.
 - Tests : les 10 modèles compilent dès la première passe ; parcours visiteur, document créé en anglais.
+
+## Travail à plusieurs : état des lieux C0 (12/12/2026)
+Instance locale reconstruite au commit du jour, deux comptes de test (`c0-alice`, `c0-bob`, domaine `exemple.test`), deux navigateurs pilotés en même temps (Playwright). Plan : `docs/PLAN-COLLABORATION.md`.
+
+| Fonction | Résultat |
+|---|---|
+| Invitation par e-mail (`POST /project/:id/invite`), acceptation | Fonctionne ; l'invité voit une notification sur la liste du fork, pas sur `/tableau` |
+| Projet partagé dans `/tableau` | Fonctionne : onglet « Partagés avec moi », propriétaire affiché |
+| Édition simultanée | Fonctionne : la frappe de l'un apparaît chez l'autre en moins d'une seconde ; présence (pastille) visible |
+| Coupure courte (8 s hors ligne) | La frappe est gardée et transmise au retour ; aucun avertissement visible pendant la coupure |
+| Discussion | Fonctionne ; heure affichée en anglais (« 3:25 pm Today ») |
+| Commentaires | Fonctionnent, visibles en direct chez l'autre ; dates en anglais |
+| Mode suggestion (suivi des modifications) | Fonctionne : menu « Édition » → « Les modifications deviennent des suggestions » ; la suggestion apparaît chez le propriétaire. Pas de mode « Lecture » |
+| Historique | Fonctionne : versions par auteur, étiquettes ; dates en anglais ; restauration absente (`OVERLEAF_HISTORY_RESTORE` non activé) |
+| Palette de symboles | Fonctionne (onglets Grec, Flèches, Opérateurs…) |
+| Recherche de références (Ctrl+Espace dans `\cite{}`) | Fonctionne |
+| Lien de partage, sans session | Page de connexion du fork (200) |
+| Lien de partage, **visiteur TexLib** | Le visiteur rejoint le projet, **y compris par le lien en écriture** ; la page affiche son adresse technique `visiteur-…@visiteur.invalid` |
+
+Défauts relevés, à traiter en C1 :
+- Les bascules Jour | Nuit et FR | EN de l'en-tête chevauchent, dans l'éditeur, la pastille de présence et le bouton « Partager ».
+- Visiteur et lien en écriture : à trancher (proposition : lecture seule pour un visiteur), et masquer l'adresse technique.
+- Invitations en attente invisibles sur `/tableau`.
+- Dates et heures en anglais dans la discussion, les commentaires et l'historique.
+- Aucun signal de coupure côté client pendant quelques secondes.
+
+## Travail à plusieurs : C1 (12/12/2026)
+- **Visiteur et liens de partage.** Un visiteur rejoint un projet par le lien en lecture, jamais par le lien en écriture : `GET /<jeton écriture>` affiche « Rejoindre ce document » (403, invitation à créer un compte), `POST /<jeton>/grant` est refusé (403). Règle `lienEcritureVisiteur` (jeton du fork `[0-9]+[a-z]{6,12}`). La page « Vous rejoignez » du lien en lecture reçoit l'habillage du module (route `/read/:jeton`) et n'affiche plus l'adresse technique.
+- **Plafonds des comptes.** 10 coauteurs en écriture par projet (`TEXLIB_MAX_COAUTEURS`, via `defaultFeatures.collaborators` dans `image/texlib-settings.js` et à la conversion d'un visiteur) ; la lecture seule n'est pas comptée. Les comptes créés avant gardent l'illimité du fork. 20 invitations par compte et par heure (`TEXLIB_INVITATIONS_PAR_HEURE`), en plus du plafond du fork (10 par coauteur autorisé et par demi-heure, au plus 200).
+- **Éditeur.** La barre réserve 236 px à droite pour les bascules : elles ne recouvrent plus la présence, l'historique ni « Partager ».
+- **Tableau.** Bloc « Invitations » (notifications `notification_project_invite` du fork), lien vers la page d'acceptation du fork.
+- **Historique.** `OVERLEAF_HISTORY_RESTORE=true` : « Restaurer le projet à cette version » vérifié en local ; procédure Mongo pour les projets existants dans `docs/MISE-EN-LIGNE.md`.
+- **Non fait, par règle.** Dates et heures en anglais dans la discussion, les commentaires et l'historique : formats anglais écrits en dur dans le frontal du fork (`frontend/js/utils/dates.ts`, `message-list.tsx`, moment sans locale). Les corriger demande de modifier le cœur et de recompiler le frontal : à proposer au fork plutôt.
+- **Tests.** `tests/collaboration/parcours.sh` (19 vérifications, local seulement) ; parcours visiteur 45/45 ; tests unitaires 36/36.

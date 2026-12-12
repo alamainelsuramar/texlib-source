@@ -1,7 +1,7 @@
 // Tests des règles des pages. Lancer : node --test module/texlib/test/unit/PageRules.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { filtrerDon, lienDon, insererFeuilles, politiqueSecurite, filtrerGaranties, garantiesAffichees, lireConfigPages, remplir, validerInscription } from '../../app/src/PageRules.mjs'
+import { invitationsEnAttente, filtrerDon, lienDon, insererFeuilles, politiqueSecurite, filtrerGaranties, garantiesAffichees, lireConfigPages, remplir, validerInscription } from '../../app/src/PageRules.mjs'
 
 const ACCUEIL = ['cloisonnement', 'prives', 'https', 'source', 'sauvegardes', 'donnees']
   .map(k => `<div class="garantie" data-garantie="${k}"><h3>${k}</h3><p>x {{sauvegarde_frequence}}</p></div>`).join('') +
@@ -84,4 +84,14 @@ test('don : le bloc n\'apparaît que si un lien est configuré', () => {
   const html = 'a<!--don--><a href="{{don}}">Soutenir</a><!--/don-->b'
   assert.equal(filtrerDon(html, { don: '' }), 'ab')
   assert.equal(filtrerDon(html, { don: 'https://x.fr' }), 'a<a href="{{don}}">Soutenir</a>b')
+})
+
+test('tableau : invitations en attente, lien vers la page d\'acceptation du fork, entrées douteuses écartées', () => {
+  const n = [
+    { templateKey: 'notification_project_invite', messageOpts: { userName: 'alice', projectName: 'Thèse', projectId: '6b1d58e66a2baf8b7b447483', token: 'b3127fab8545ee3eaeb67146816869c7140e8c635e89712f' } },
+    { templateKey: 'notification_project_invite', messageOpts: { userName: 'x', projectName: 'y', projectId: '../../etc', token: 'abc' } },
+    { templateKey: 'autre', messageOpts: { projectId: '6b1d58e66a2baf8b7b447483', token: 'b3127fab8545ee3e' } },
+  ]
+  assert.deepEqual(invitationsEnAttente(n), [{ projet: 'Thèse', de: 'alice', lien: '/project/6b1d58e66a2baf8b7b447483/invite/token/b3127fab8545ee3eaeb67146816869c7140e8c635e89712f' }])
+  assert.deepEqual(invitationsEnAttente(undefined), [])
 })

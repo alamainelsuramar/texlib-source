@@ -201,3 +201,12 @@ h3 { font: 700 1.25rem/1.3 var(--serif); }
   .don-bandeau .cadre { flex-wrap: wrap; }
   .don-bandeau p { flex-basis: calc(100% - 52px); }
 }
+
+/* Tableau : invitations à rejoindre un projet, en attente */
+.invitations { margin: 0 0 32px; padding: 20px 24px; background: var(--aplat); border-left: 3px solid var(--boite); }
+.invitations h2 { margin: 0 0 10px; font: 400 1.25rem/1.2 var(--serif); color: var(--titre); }
+.invitations ul { list-style: none; margin: 0; padding: 0; }
+.invitations li { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid var(--filet); }
+.invitations li:first-child { border-top: 0; }
+.invitations li p { flex: 1; margin: 0; }
+.invitations li strong { font-weight: 600; color: var(--titre); }

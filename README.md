@@ -56,6 +56,8 @@ deploy/texlib.sh /srv/texlib status | logs web | stop
 | `TEXLIB_VISITOR_COMPILE_TIMEOUT` | 60 | Durée maximale d'une compilation (s) |
 | `TEXLIB_VISITOR_CREATIONS_PER_HOUR_PER_IP` | 5 | Sessions visiteur par IP et par heure |
 | `TEXLIB_VISITOR_PURGE_HOUR` | 3 | Heure de la purge quotidienne |
+| `TEXLIB_MAX_COAUTEURS` | 10 | Coauteurs en écriture par projet, pour les comptes créés ensuite (la lecture seule n'est pas comptée) |
+| `TEXLIB_INVITATIONS_PAR_HEURE` | 20 | Invitations par e-mail par compte et par heure (anti-pourriel) |
 | `TEXLIB_GARANTIES` | `cloisonnement,prives,source` | Garanties affichées sur l'accueil |
 | `TEXLIB_SAUVEGARDE_FREQUENCE`, `TEXLIB_HEBERGEMENT_LIEU` | vides | Valeurs des garanties correspondantes |
 | `TEXLIB_SOURCE_URL` | dépôt du fork | Lien « Code source » (AGPL) |

@@ -147,6 +147,12 @@
         document.getElementById('surtitre').hidden = visiteur;
         document.getElementById('titre-liste').textContent = visiteur ? 'Mes documents' : 'Mes projets';
         document.getElementById('cote').style.gridTemplateColumns = visiteur ? '1fr' : '';
+        var inv = r.invitations || [];
+        document.getElementById('invitations').hidden = inv.length === 0;
+        document.getElementById('liste-invitations').innerHTML = inv.map(function (i) {
+          return '<li><p>' + (i.de ? '<strong>' + echapper(i.de) + '</strong> <span>vous invite à rejoindre</span> ' : '<span>Invitation à rejoindre</span> ') +
+            '<em>' + echapper(i.projet) + '</em></p><a class="btn btn-second" href="' + echapper(i.lien) + '">Voir l\'invitation</a></li>';
+        }).join('');
         afficher();
       });
     }

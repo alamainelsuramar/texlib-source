@@ -1,2 +1,10 @@
 /* Visiteur : le partage demande un compte (le serveur le refuse de toute façon). */
 .ide-redesign-toolbar-actions-wrapper .ide-redesign-toolbar-button-container:has(> .btn-primary) { display: none !important; }
+
+/* Page « Vous rejoignez … » d'un lien en lecture : ne pas afficher l'adresse technique du visiteur.
+   Le texte du fork est un seul paragraphe ; on n'y garde que le nom du projet, encadré de nos mots. */
+.link-sharing-invite-header p { font-size: 0; line-height: 1.5; }
+.link-sharing-invite-header p br { display: none; }
+.link-sharing-invite-header p em { font-size: 1.5rem; display: block; margin: 6px 0; }
+.link-sharing-invite-header p::before { content: "Vous rejoignez, en lecture"; font-size: 1rem; display: block; }
+.link-sharing-invite-header p::after { content: "en tant que visiteur"; font-size: 1rem; display: block; }

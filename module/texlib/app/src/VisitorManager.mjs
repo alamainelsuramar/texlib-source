@@ -150,7 +150,7 @@ export async function convertir(userId, donnees) {
         email: v.email,
         emails: [{ email: v.email, createdAt: new Date(), reversedHostname }],
         first_name: v.email.split('@')[0],
-        'features.collaborators': -1,
+        'features.collaborators': config.maxCoauteurs,
       },
       $unset: { 'features.compileTimeout': '' },
     }

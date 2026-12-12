@@ -35,4 +35,12 @@ if (script.includes('/services/clsi/')) {
   }
 }
 
+// Coauteurs en écriture par projet pour les comptes créés (le fork : illimité). Même valeur que le module
+// (TEXLIB_MAX_COAUTEURS, 10 par défaut, entre 1 et 100) ; la lecture seule n'est pas comptée.
+{
+  const n = Number.parseInt(process.env.TEXLIB_MAX_COAUTEURS, 10)
+  const max = Number.isFinite(n) ? Math.min(100, Math.max(1, n)) : 10
+  settings.defaultFeatures = { ...(settings.defaultFeatures || {}), collaborators: max }
+}
+
 module.exports = settings
