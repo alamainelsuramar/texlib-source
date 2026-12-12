@@ -1,0 +1,44 @@
+% Modèle TexLib « CV, graphisme classique ». Licence CC0 1.0 : réutilisable librement, sans condition.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{tgpagella}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{tabularx}
+\usepackage{titlesec}
+\titleformat{\section}{\large\scshape}{}{0pt}{}[\vspace{-.6ex}\rule{\linewidth}{.4pt}]
+\titlespacing*{\section}{0pt}{2.4ex}{1.2ex}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+% Une ligne de parcours : dates, intitulé, lieu, détail.
+\newcommand{\etape}[4]{\begin{tabularx}{\linewidth}{@{}p{2.6cm}X@{}}#1 & \textbf{#2}, #3\\ & \small #4\end{tabularx}\par\smallskip}
+
+\begin{document}
+\begin{center}
+  {\Huge\scshape Prénom Nom}\par\vspace{.6ex}
+  {\large Intitulé du poste recherché}\par\vspace{1ex}
+  \small Ville \enspace·\enspace 06 00 00 00 00 \enspace·\enspace \href{mailto:prenom.nom@exemple.fr}{prenom.nom@exemple.fr} \enspace·\enspace \href{https://exemple.fr}{exemple.fr}
+\end{center}
+
+\section{Profil}
+Deux ou trois lignes : ce que vous savez faire, ce que vous cherchez, ce qui vous distingue.
+
+\section{Expérience}
+\etape{2023 -- auj.}{Intitulé du poste}{Employeur, ville}{Missions principales et un résultat chiffré.}
+\etape{2020 -- 2023}{Intitulé du poste}{Employeur, ville}{Missions principales et un résultat chiffré.}
+
+\section{Formation}
+\etape{2020}{Diplôme, spécialité}{Établissement, ville}{Mention, mémoire ou projet marquant.}
+\etape{2017}{Diplôme, spécialité}{Établissement, ville}{}
+
+\section{Compétences}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}X@{}}
+Techniques & Outil, outil, méthode, méthode\\
+Langues & Français (langue maternelle), anglais (courant)\\
+\end{tabularx}
+
+\section{Centres d'intérêt}
+Deux ou trois activités, avec un détail concret.
+\end{document}

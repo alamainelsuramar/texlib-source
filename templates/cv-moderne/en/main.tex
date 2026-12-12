@@ -1,0 +1,60 @@
+% TexLib template "CV, modern design". CC0 1.0 licence: free to reuse, no conditions.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[default]{sourcesanspro}
+\usepackage{microtype}
+\usepackage[a4paper,margin=0pt]{geometry}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{1F4FD8}
+\definecolor{aplat}{HTML}{F3F5FA}
+\definecolor{second}{HTML}{5B6170}
+\usepackage{eso-pic}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\rubrique}[1]{\par\vspace{1.6em}{\color{accent}\small\bfseries\MakeUppercase{#1}}\par\vspace{.3em}{\color{accent}\rule{1.2cm}{1.2pt}}\par\vspace{.8em}}
+\newcommand{\poste}[4]{\textbf{#1}\hfill{\color{second}\small #2}\par{\color{second}#3}\par\vspace{.2em}{\small #4}\par\vspace{1em}}
+
+\begin{document}
+% Bandeau latéral : un aplat de couleur derrière la colonne de gauche.
+\AddToShipoutPictureBG{\AtPageLowerLeft{\color{aplat}\rule{.32\paperwidth}{\paperheight}}}
+\noindent\hspace*{1.2cm}\begin{minipage}[t]{\dimexpr.32\paperwidth-2.2cm}
+\vspace{2.2cm}
+{\LARGE\bfseries First\\Last}\par\vspace{.6em}
+{\color{accent}Job title}
+
+\rubrique{Contact}
+\small City\\[2pt]
++44 0000 000000\\[2pt]
+\href{mailto:first.last@example.org}{first.last@example.org}\\[2pt]
+\href{https://example.org}{example.org}
+
+\rubrique{Skills}
+Tool, tool, method\\[2pt]
+Method, method\\[2pt]
+Project management
+
+\rubrique{Languages}
+English, native\\[2pt]
+French, fluent\\[2pt]
+Spanish, basic
+\end{minipage}%
+\hspace{2.2cm}%
+\begin{minipage}[t]{\dimexpr.68\paperwidth-2.6cm}
+\vspace{2.2cm}
+\rubrique{Profile}
+Two or three lines: what you can do, what you are looking for, what sets you apart.
+
+\rubrique{Experience}
+\poste{Job title}{2023 -- now}{Employer, city}{Main duties, and one measurable result that shows the effect of your work.}
+\poste{Job title}{2020 -- 2023}{Employer, city}{Main duties, and one measurable result.}
+
+\rubrique{Education}
+\poste{Degree, field}{2020}{Institution, city}{Honours, thesis or notable project.}
+\poste{Degree, field}{2017}{Institution, city}{}
+
+\rubrique{Interests}
+Two or three activities, with one concrete detail.
+\end{minipage}
+\end{document}

@@ -1,0 +1,45 @@
+% TexLib template "Exercise sheet or exam". CC0 1.0 licence: free to reuse, no conditions.
+% exam class: \printanswers (at the top of the document) shows the solutions.
+\documentclass[11pt,a4paper,addpoints]{exam}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+% \printanswers
+\qformat{\textbf{Exercise \thequestion}\quad(\totalpoints~\points)\hfill}
+\pagestyle{headandfoot}
+\firstpageheader{Institution}{}{Year 2026--2027}
+\runningheader{Subject}{}{Sheet 1}
+\footer{}{Page \thepage\ of \numpages}{}
+\headrule
+
+\begin{document}
+\begin{center}
+  {\Large\bfseries Subject: exercise sheet no.~1}\par\medskip
+  Time: 1 hour \quad·\quad No documents allowed \quad·\quad Total: \numpoints~points
+\end{center}
+\vspace{1em}
+\noindent Name: \makebox[8cm]{\dotfill}
+
+\begin{questions}
+\question[4] Compute the derivative of $f(x) = x^2 \ln x$ on $(0, +\infty)$.
+\begin{solution}
+$f'(x) = 2x \ln x + x$.
+\end{solution}
+
+\question Let $(u_n)$ be defined by $u_0 = 1$ and $u_{n+1} = \frac{1}{2} u_n + 1$.
+\begin{parts}
+  \part[2] Compute $u_1$ and $u_2$.
+  \part[3] Show that $(u_n)$ is bounded above by $2$.
+  \part[3] Deduce that it converges and give its limit.
+\end{parts}
+
+\question[3] True or false? Justify your answer.
+\begin{choices}
+  \choice Every increasing sequence is bounded below.
+  \choice Every bounded sequence converges.
+\end{choices}
+\end{questions}
+\end{document}

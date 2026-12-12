@@ -265,3 +265,21 @@ Défauts relevés, à traiter en C1 :
 - **Historique.** `OVERLEAF_HISTORY_RESTORE=true` : « Restaurer le projet à cette version » vérifié en local ; procédure Mongo pour les projets existants dans `docs/MISE-EN-LIGNE.md`.
 - **Non fait, par règle.** Dates et heures en anglais dans la discussion, les commentaires et l'historique : formats anglais écrits en dur dans le frontal du fork (`frontend/js/utils/dates.ts`, `message-list.tsx`, moment sans locale). Les corriger demande de modifier le cœur et de recompiler le frontal : à proposer au fork plutôt.
 - **Tests.** `tests/collaboration/parcours.sh` (19 vérifications, local seulement) ; parcours visiteur 45/45 ; tests unitaires 36/36.
+
+## Galerie de modèles : G0, G1, G2 (12/12/2026)
+- **G0, galerie du fork, vérifiée en local** (`OVERLEAF_TEMPLATE_GALLERY=true`, `OVERLEAF_NON_ADMIN_CAN_PUBLISH_TEMPLATES=false`, `OVERLEAF_TEMPLATES_USER_ID`, `OVERLEAF_TEMPLATE_CATEGORIES`, lus dans `modules/template-gallery/index.mjs`). Le compte gestionnaire publie un projet compilé (200), un autre compte est refusé (403), la vignette est produite (PNG 700 × 906), un visiteur crée un document depuis un modèle de la galerie dans son quota (5 documents, le 6e refusé : 403). Réglages retirés ensuite : la galerie du fork reste **désactivée** en production.
+- **Pourquoi pas la galerie du fork telle quelle.**
+  - Interface d'Overleaf (boutons verts, textes mêlés d'anglais), hors de la charte TexLib.
+  - **Sécurité :** la route `POST /template/new/:Project_id` ne vérifie que la connexion et le droit de publier, **pas l'accès au projet** : si la publication était ouverte à tous, un compte pourrait tenter de publier le projet d'un autre à partir de son identifiant. Publication réservée au compte gestionnaire tant que ce n'est pas corrigé (à signaler au fork).
+  - Les vignettes sont produites par le filestore à partir d'un PDF fourni par l'utilisateur, hors du conteneur de compilation.
+- **G1, collection TexLib.** Onze modèles en six catégories, FR et EN, licence CC0 1.0 : article (classique, moderne), rapport, thèse, présentation, poster A0 (tikzposter), CV (classique, moderne), lettre, feuille d'exercices (classe exam), livre (EB Garamond). Tous compilent dès la première passe (24/24) et dans l'éditeur, en visiteur.
+- **G2, galerie sur `/modeles`.** Le catalogue `module/texlib/app/src/Catalogue.mjs` décrit chaque modèle et alimente la liste autorisée (`VisitorRules.MODELES`), le nom des projets, les cartes et leur traduction. Filtre par catégorie, recherche, aperçu réel de la première page. Les aperçus (JPEG) sont produits par `deploy/apercus-modeles.sh` dans le conteneur TeX Live sans réseau et versionnés : le serveur ne traite aucun PDF.
+- **G3, contributions : en attente.** Il faut : modération avant publication, licence obligatoire, signalement, accès au projet vérifié, et un paragraphe des conditions d'utilisation **validé par le responsable** (réservé à l'humain). Piste : la galerie du fork en coulisse, ses modèles affichés dans notre page via `/api/templates`.
+## Conversion de documents : étude (12/12/2026)
+Plan complet : `docs/PLAN-CONVERSION.md`. Vérifié dans le code du fork et son wiki :
+- `ENABLE_PANDOC_CONVERSIONS=true` ouvre l'import Word/Markdown (`POST /project/new/import-document`) et l'export Word/Markdown/HTML. Pandoc tourne dans un conteneur jetable du service de compilation (groupe `conversions` : sans réseau, `CapDrop=ALL`, 1 Go, 60 s par `CLSI_CONVERSION_TIMEOUT_SECONDS`).
+- `PANDOC_IMAGE` par défaut (`quay.io/sharelatex/pandoc:3.9`) n'est pas téléchargeable (401). Le wiki donne un Dockerfile (`pandoc/core:3.14.0.0-ubuntu` + `zip`, point d'entrée vide) : construit et essayé en local.
+- Nos limites `NanoCpus`/`PidsLimit` ne couvrent pas le groupe `conversions` : à ajouter avant activation (en gardant `AutoRemove`).
+- Notre quota de projets visiteur s'applique déjà à la route d'import ; aucun plafond de conversions par heure.
+- Pandoc 3.14 lit aussi PPTX, ODT et RTF : PPTX → Beamer essayé, compile.
+- Non activé : rien n'est changé dans la configuration ni en production.

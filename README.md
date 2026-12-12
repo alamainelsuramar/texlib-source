@@ -17,7 +17,7 @@
 | Dossier | Contenu |
 | --- | --- |
 | `module/texlib/` | Le module TexLib, ajouté au fork sans modifier son cœur : mode visiteur, pages, habillage de l'éditeur, tests unitaires |
-| `templates/` | Les modèles LaTeX |
+| `templates/` | Les modèles LaTeX de la collection TexLib (CC0), décrits dans `module/texlib/app/src/Catalogue.mjs` |
 | `image/` | Image TexLib : image du fork + module, activé par `OVERLEAF_CONFIG` |
 | `deploy/` | Installation, pilotage, garde-fou, proxy HTTPS, sauvegarde et restauration |
 | `tests/` | Garde-fou, isolation des compilations, parcours visiteur, sauvegarde |

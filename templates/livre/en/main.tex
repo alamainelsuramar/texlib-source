@@ -1,0 +1,49 @@
+% TexLib template "Book, elegant design". CC0 1.0 licence: free to reuse, no conditions.
+\documentclass[11pt,a4paper,openany]{book}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{ebgaramond}
+\usepackage{microtype}
+\usepackage[a4paper,inner=3cm,outer=3.4cm,top=3cm,bottom=3.4cm]{geometry}
+\usepackage{xcolor}
+\definecolor{ornement}{HTML}{8A6A2F}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\normalfont\centering}{\textcolor{ornement}{\large\scshape Chapter~\thechapter}}{1.2ex}{\Huge\itshape}[\vspace{1ex}\textcolor{ornement}{\rule{3cm}{.6pt}}]
+\titlespacing*{\chapter}{0pt}{6ex}{8ex}
+\titleformat{\section}{\normalfont\large\scshape}{\thesection}{1em}{}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[LE]{\small\scshape\leftmark}
+\fancyhead[RO]{\small\scshape\rightmark}
+\fancyfoot[C]{\small\thepage}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+\frontmatter
+\begin{titlepage}
+  \centering
+  \vspace*{5cm}
+  {\large\scshape First Last\par}
+  \vspace{1.5cm}
+  {\Huge\itshape Title of the Book\par}
+  \vspace{.8cm}
+  \textcolor{ornement}{\rule{4cm}{.6pt}}\par
+  \vspace{.8cm}
+  {\large Subtitle or genre\par}
+  \vfill
+  {\small Publisher or place, \the\year\par}
+\end{titlepage}
+\tableofcontents
+
+\mainmatter
+\chapter{First chapter}
+The body text is set in EB Garamond, a free interpretation of Claude Garamont's typefaces. Chapters open with an italic title and a golden rule; running heads recall the chapter and the section.
+
+\section{A section}
+Write here. Quotation marks are written ``like this''.
+
+\chapter{Second chapter}
+The rest of the book.
+\end{document}

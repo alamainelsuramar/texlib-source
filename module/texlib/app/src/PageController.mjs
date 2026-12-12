@@ -12,7 +12,8 @@ import NotificationsHandler from '../../../../app/src/Features/Notifications/Not
 import ProjectGetter from '../../../../app/src/Features/Project/ProjectGetter.mjs'
 import { User } from '../../../../app/src/models/User.mjs'
 import VisitorManager from './VisitorManager.mjs'
-import { joursRestants } from './VisitorRules.mjs'
+import { estModeleValide, joursRestants } from './VisitorRules.mjs'
+import { htmlGalerie, nomProjet, traductionsGalerie } from './Catalogue.mjs'
 import { invitationsEnAttente, filtrerDon, filtrerGaranties, lireConfigPages, politiqueSecurite, remplir, validerInscription } from './PageRules.mjs'
 
 const ICI = Path.dirname(fileURLToPath(import.meta.url))
@@ -67,7 +68,10 @@ export async function pageAccueil(req, res) {
 }
 
 export async function modeles(req, res) {
-  envoyerPage(req, res, 'modeles.html', (await etatSession(req)).session)
+  envoyerPage(req, res, 'modeles.html', (await etatSession(req)).session, {
+    galerie: htmlGalerie(),
+    traductions: JSON.stringify(traductionsGalerie()).replace(/</g, '\\u003c'),
+  })
 }
 
 export async function inscription(req, res) {
@@ -161,12 +165,11 @@ export async function inscrire(req, res) {
   }
 }
 
-const NOMS_MODELES = { article: 'Article', rapport: 'Rapport', these: 'Thèse', presentation: 'Présentation', vide: 'Document vide' }
 
 /** Page de confirmation de « Nouveau document », pour un navigateur sans JavaScript (sinon /modeles envoie le formulaire). */
 export async function nouveauDocument(req, res) {
   const modele = req.query?.modele
-  const nom = NOMS_MODELES[modele]
+  const nom = estModeleValide(modele) ? (modele === 'vide' ? 'Document vide' : nomProjet(modele)) : null
   if (!nom) return res.redirect('/modeles')
   const contenu = `<p class="chapeau">Modèle choisi : <b>${nom}</b>. Le document s'ouvre dans l'éditeur, sans compte ; il est gardé 30 jours dans ce navigateur.</p>
 <form method="post" action="/visiteur/nouveau" style="margin-top:32px">

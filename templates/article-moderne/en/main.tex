@@ -1,0 +1,77 @@
+% TexLib template "Article, modern design". CC0 1.0 licence: free to reuse, no conditions.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{libertinus}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.4cm,bottom=2.6cm,left=2.7cm,right=2.7cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{1F4FD8}
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\Large\bfseries}{\textcolor{accent}{\thesection}}{0.7em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries}{\textcolor{accent}{\thesubsection}}{0.7em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .5ex}{1ex}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\footnotesize\textcolor{accent}{Short title of the article}}
+\fancyfoot[R]{\sffamily\footnotesize\thepage}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{accent}\rule{\linewidth}{1.2pt}}\par\vspace{1.4em}
+\noindent{\sffamily\small\bfseries\textcolor{accent}{RESEARCH ARTICLE}}\par\vspace{.7em}
+\noindent{\sffamily\huge\bfseries Title of the article,\\ on two lines if needed\par}\vspace{1em}
+\noindent{\large First Last\textsuperscript{1}, First Last\textsuperscript{2}\par}\vspace{.3em}
+\noindent{\small\textsuperscript{1}Laboratory, institution \quad \textsuperscript{2}Laboratory, institution\par}
+\vspace{1.6em}
+
+\noindent\begin{minipage}{\linewidth}
+\small\textsf{\textbf{Abstract}}\quad The question, the method, the main result
+and its significance, in five to eight lines. The abstract stands alone: it refers neither to figures
+nor to the bibliography.\par\medskip
+\textsf{\textbf{Keywords}}\quad first word; second word; third word
+\end{minipage}
+\vspace{1.4em}
+
+\section{Introduction}
+Write here. A reference is written like this~\cite{knuth1984}, a footnote
+like this\footnote{A short note.}.
+
+\section{Method}
+\subsection{Model}
+A numbered equation:
+\begin{equation}
+  \frac{\partial u}{\partial t} = D\,\nabla^2 u
+  \label{eq:diffusion}
+\end{equation}
+It is referred to as equation~\eqref{eq:diffusion}.
+
+\subsection{Data}
+\begin{table}[h]
+  \centering\small
+  \begin{tabular}{lrr}
+    \toprule
+    Trial & Value & Deviation \\
+    \midrule
+    A & 1.02 & 0.10 \\
+    B & 0.97 & 0.08 \\
+    \bottomrule
+  \end{tabular}
+  \caption{A clean table, with booktabs.}
+\end{table}
+
+\section{Results and discussion}
+What the results show, and their limits.
+
+\section{Conclusion}
+What to remember.
+
+\begin{thebibliography}{9}
+\bibitem{knuth1984} D.~E. Knuth, \emph{The \TeX book}, Addison-Wesley, 1984.
+\end{thebibliography}
+\end{document}

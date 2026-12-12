@@ -1,0 +1,44 @@
+% TexLib template "CV, classic design". CC0 1.0 licence: free to reuse, no conditions.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{tgpagella}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{tabularx}
+\usepackage{titlesec}
+\titleformat{\section}{\large\scshape}{}{0pt}{}[\vspace{-.6ex}\rule{\linewidth}{.4pt}]
+\titlespacing*{\section}{0pt}{2.4ex}{1.2ex}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+% One entry: dates, title, place, detail.
+\newcommand{\entry}[4]{\begin{tabularx}{\linewidth}{@{}p{2.6cm}X@{}}#1 & \textbf{#2}, #3\\ & \small #4\end{tabularx}\par\smallskip}
+
+\begin{document}
+\begin{center}
+  {\Huge\scshape First Last}\par\vspace{.6ex}
+  {\large Position you are applying for}\par\vspace{1ex}
+  \small City \enspace·\enspace +44 0000 000000 \enspace·\enspace \href{mailto:first.last@example.org}{first.last@example.org} \enspace·\enspace \href{https://example.org}{example.org}
+\end{center}
+
+\section{Profile}
+Two or three lines: what you can do, what you are looking for, what sets you apart.
+
+\section{Experience}
+\entry{2023 -- now}{Job title}{Employer, city}{Main duties and one measurable result.}
+\entry{2020 -- 2023}{Job title}{Employer, city}{Main duties and one measurable result.}
+
+\section{Education}
+\entry{2020}{Degree, field}{Institution, city}{Honours, thesis or notable project.}
+\entry{2017}{Degree, field}{Institution, city}{}
+
+\section{Skills}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}X@{}}
+Technical & Tool, tool, method, method\\
+Languages & English (native), French (fluent)\\
+\end{tabularx}
+
+\section{Interests}
+Two or three activities, with one concrete detail.
+\end{document}

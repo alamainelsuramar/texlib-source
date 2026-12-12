@@ -1,0 +1,47 @@
+% Modèle TexLib « Lettre formelle ». Licence CC0 1.0 : réutilisable librement, sans condition.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{tgtermes}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.8em}
+
+\begin{document}
+\textbf{Prénom Nom}\\
+Adresse\\
+Code postal, Ville\\
+06 00 00 00 00 \enspace·\enspace prenom.nom@exemple.fr
+
+\vspace{1.5em}
+\hfill\begin{minipage}{7.5cm}
+Nom du destinataire\\
+Fonction, organisme\\
+Adresse\\
+Code postal, Ville
+\end{minipage}
+
+\vspace{2em}
+\hfill Ville, le \today
+
+\vspace{1.5em}
+\textbf{Objet :} objet de la lettre, en quelques mots
+
+Madame, Monsieur,
+
+Premier paragraphe : la raison de votre courrier, en une ou deux phrases.
+
+Deuxième paragraphe : les éléments utiles, les faits, ce que vous proposez ou demandez.
+
+Troisième paragraphe : la suite attendue, et vos disponibilités.
+
+Je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
+
+\vspace{2.5em}
+\hfill\begin{minipage}{6cm}\centering
+Prénom Nom
+\end{minipage}
+\end{document}

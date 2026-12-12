@@ -1,0 +1,100 @@
+% TexLib template "Scientific poster, A0". CC0 1.0 licence: free to reuse, no conditions.
+\documentclass[25pt,a0paper,portrait,margin=0mm,innermargin=25mm,blockverticalspace=18mm,colspace=18mm,subcolspace=8mm]{tikzposter}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{libertinus}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning}
+\tikzposterlatexaffectionproofoff
+
+\definecolor{accent}{HTML}{1F4FD8}
+\definecolor{encre}{HTML}{111318}
+\definecolor{aplat}{HTML}{F3F5FA}
+\definecolorstyle{TexLib}{
+  \colorlet{colorOne}{accent}\colorlet{colorTwo}{encre}\colorlet{colorThree}{aplat}
+}{
+  \colorlet{backgroundcolor}{white}\colorlet{framecolor}{white}
+  \colorlet{titlefgcolor}{encre}\colorlet{titlebgcolor}{white}
+  \colorlet{blocktitlefgcolor}{accent}\colorlet{blocktitlebgcolor}{white}
+  \colorlet{blockbodyfgcolor}{encre}\colorlet{blockbodybgcolor}{white}
+  \colorlet{innerblocktitlefgcolor}{encre}\colorlet{innerblocktitlebgcolor}{aplat}
+  \colorlet{innerblockbodyfgcolor}{encre}\colorlet{innerblockbodybgcolor}{aplat}
+  \colorlet{notefgcolor}{encre}\colorlet{notebgcolor}{aplat}\colorlet{notefrcolor}{aplat}
+}
+\usecolorstyle{TexLib}
+\useblockstyle{Minimal}
+\usetitlestyle{Empty}
+\usebackgroundstyle{Default}
+
+\title{\parbox{0.8\linewidth}{\centering Title of the poster, clear and short}}
+\author{First Last, First Last}
+\institute{Laboratory, institution \quad·\quad first.last@example.org}
+
+\begin{document}
+\maketitle[titletotopverticalspace=40mm]
+
+\begin{columns}
+\column{0.5}
+\block{Background}{
+  The question studied, in three sentences, and why it matters. What was already known, what was missing, and what this work adds.
+  \begin{itemize}
+    \item First finding, with its reference.
+    \item Second finding.
+    \item The gap this work fills.
+  \end{itemize}
+  \vspace{1em}
+  \innerblock{Aim}{What this work sets out to show.}
+}
+\block{Method}{
+  The model, the setup or the data, and how they were obtained.
+  \begin{enumerate}
+    \item Sample preparation.
+    \item Measurements, repeated three times.
+    \item Statistical analysis.
+  \end{enumerate}
+  \[ \frac{\partial u}{\partial t} = D\,\nabla^2 u \]
+  \begin{tikzfigure}
+  \begin{tikzpicture}[etape/.style={draw=accent,line width=2pt,fill=aplat,minimum width=11cm,minimum height=4.5cm,align=center,font=\bfseries}, node distance=3cm, >=latex]
+    \node[etape] (a) {Samples};
+    \node[etape,right=of a] (b) {Measurements};
+    \node[etape,right=of b] (c) {Analysis};
+    \draw[->,line width=3pt,accent] (a) -- (b); \draw[->,line width=3pt,accent] (b) -- (c);
+  \end{tikzpicture}
+  \end{tikzfigure}
+}
+
+\column{0.5}
+\block{Results}{
+  \begin{tikzfigure}[Measurements and model: replace with your data.]
+  \begin{tikzpicture}
+  \begin{axis}[width=0.9\linewidth,height=28cm,xlabel={Time (h)},ylabel={Concentration},axis lines=left,xmin=0,xmax=6.3,ymin=0,ymax=1.05,xtick={0,1,...,6},ytick={0,0.25,0.5,0.75,1},grid=major,grid style={draw=black!10},legend pos=south east,legend style={draw=none},every axis plot/.append style={line width=3pt}]
+    \addplot[only marks,mark=*,mark size=8pt,accent] coordinates {(0,0.05) (1,0.38) (2,0.61) (3,0.78) (4,0.86) (5,0.93) (6,0.95)};
+    \addplot[encre,domain=0:6,samples=60] {1-exp(-0.5*x)};
+    \legend{Measurements,Model}
+  \end{axis}
+  \end{tikzpicture}
+  \end{tikzfigure}
+  \begin{tikzfigure}[One figure or table per main result.]
+  \Large\begin{tabular}{lrr}
+    \toprule
+    Trial & Value & Deviation \\
+    \midrule
+    A & 1.02 & 0.10 \\
+    B & 0.97 & 0.08 \\
+    \bottomrule
+  \end{tabular}
+  \end{tikzfigure}
+}
+\block{Conclusion}{
+  What to remember, in one or two sentences.
+  \vspace{1em}
+  \innerblock{Outlook}{Next steps, and what remains open.}
+}
+\block{References}{
+  \small D.~E. Knuth, \emph{The \TeX book}, Addison-Wesley, 1984.
+}
+\end{columns}
+\end{document}

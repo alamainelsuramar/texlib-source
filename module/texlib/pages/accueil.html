@@ -79,6 +79,15 @@
 .modele .vignette .page-trait.diapo { width: 100%; }
 
 /* Garanties */
+.collab { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--titre); }
+.collab-item { padding: 30px 28px 30px 0; border-bottom: 1px solid var(--filet); }
+.collab-item:not(:nth-child(3n+1)) { padding-left: 28px; border-left: 1px solid var(--filet); }
+.collab-icone { width: 30px; height: 30px; fill: none; stroke: var(--boite); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 18px; display: block; }
+.collab-item h3 { font-size: 1.125rem; margin-bottom: 10px; }
+.collab-item p { margin: 0; font-size: .9375rem; }
+.collab-acces { display: flex; justify-content: space-between; align-items: center; gap: 24px 48px; margin-top: 32px; padding: 24px 28px; background: var(--aplat); border-left: 3px solid var(--boite); }
+.collab-acces p { margin: 0; max-width: 52em; }
+.collab-acces a { flex: none; }
 .garanties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .garantie { background: var(--aplat); border-top: 2px solid var(--titre); padding: 26px 26px 28px; }
 .garantie:nth-child(-n+2) { border-top-color: var(--boite); }
@@ -113,7 +122,9 @@
   .fen-corps { grid-template-columns: 1fr; }
   .arbo, .apercu { display: none; }
   .source { border-right: 0; }
-  .usages, .garanties, .import { grid-template-columns: 1fr; }
+  .usages, .garanties, .import, .collab { grid-template-columns: 1fr; }
+  .collab-item:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0; }
+  .collab-acces { flex-direction: column; align-items: flex-start; }
   .usage + .usage { padding-left: 0; border-left: 0; border-top: 1px solid var(--filet); }
   .modeles { grid-template-columns: 1fr 1fr; }
 }
@@ -140,10 +151,10 @@
   <section class="hero cadre">
     <div class="source-titre">
       <label class="etiquette" for="source">Modifiez le source : le titre se recompose.</label>
-      <div class="code"><span class="cmd">\title</span><span>{</span><input id="source" type="text" maxlength="80" value="Écrire en LaTeX, sans compte" autocomplete="off" spellcheck="false"><span>}</span></div>
+      <div class="code"><span class="cmd">\title</span><span>{</span><input id="source" type="text" maxlength="80" value="LaTeX, librement" autocomplete="off" spellcheck="false"><span>}</span></div>
       <label class="bascule"><input type="checkbox" id="trace" checked> Montrer les boîtes et la colle</label>
     </div>
-    <h1 class="titre-compose" id="titre" aria-live="polite" data-sans-traduction>Écrire en LaTeX, sans compte</h1>
+    <h1 class="titre-compose" id="titre" aria-live="polite" data-sans-traduction>LaTeX, librement</h1>
     <p class="discret" style="margin:14px 0 0">TeX compose chaque page en alignant des boîtes, séparées par une colle élastique.</p>
 
     <div class="hero-bas">
@@ -157,7 +168,7 @@
       </div>
       <dl class="garde">
         <dt>Compilation</dt><dd>TeX Live complet, dans un conteneur isolé et sans réseau</dd>
-        <dt>Écrire à plusieurs</dt><dd>Temps réel, commentaires, suivi des modifications</dd>
+        <dt>Écrire à plusieurs</dt><dd><a href="#plusieurs">Temps réel, commentaires, suggestions, historique</a></dd>
         <dt>Code</dt><dd>Libre, licence AGPL v3</dd>
       </dl>
     </div>
@@ -205,8 +216,21 @@
     <div class="usages">
       <div class="usage"><p class="num">01</p><h3>Sans compte</h3><p>« Nouveau document », un modèle, et vous compilez. Rien à remplir. Le document reste 30 jours dans ce navigateur.</p></div>
       <div class="usage"><p class="num">02</p><h3>Avec un compte</h3><p>Vos projets sont gardés avec leur historique. Le compte se crée en une étape, à tout moment, sans rien perdre de ce que vous avez écrit.</p></div>
-      <div class="usage"><p class="num">03</p><h3>À plusieurs</h3><p>Invitez vos coauteurs par lien. Chacun écrit dans le même document, avec commentaires et suivi des modifications.</p></div>
+      <div class="usage"><p class="num">03</p><h3>À plusieurs</h3><p>Invitez vos coauteurs par e-mail ou par lien. Chacun écrit dans le même document, avec commentaires, suggestions et historique.</p></div>
     </div>
+  </section>
+
+  <section class="section cadre apparait" id="plusieurs">
+    <div class="section-tete"><h2>Écrire à plusieurs</h2><p>Un article, une thèse ou un rapport à plusieurs mains, dans le même document, sans abonnement.</p></div>
+    <div class="collab">
+      <div class="collab-item"><svg class="collab-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h16"/><path d="M5 15h22"/><path d="M5 21h9"/><path d="M18 18v8"/><circle cx="25" cy="23" r="2.5"/></svg><h3>Temps réel</h3><p>La frappe de chacun apparaît chez les autres en moins d'une seconde, et l'on voit qui est connecté.</p></div>
+      <div class="collab-item"><svg class="collab-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h22v15H5z"/><path d="M5 9l11 8 11-8"/></svg><h3>Invitations</h3><p>Par e-mail ou par lien, en lecture ou en écriture. Les invitations reçues s'affichent dans vos documents.</p></div>
+      <div class="collab-item"><svg class="collab-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7h22v14H14l-6 5v-5H5z"/><path d="M10 12h12"/><path d="M10 16h7"/></svg><h3>Commentaires et discussion</h3><p>Commentez un passage, répondez, marquez-le résolu. Chaque projet a sa discussion.</p></div>
+      <div class="collab-item"><svg class="collab-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25l1.5-5.5L21 7l4 4-12.5 12.5z"/><path d="M18 10l4 4"/></svg><h3>Mode suggestion</h3><p>Les modifications deviennent des propositions, que l'auteur accepte ou refuse une à une.</p></div>
+      <div class="collab-item"><svg class="collab-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M6.5 13A10 10 0 1 1 6 18"/><path d="M6 8v5h5"/><path d="M16 11v6l4 2.5"/></svg><h3>Historique</h3><p>Qui a écrit quoi et quand, des versions nommées, et le retour à une version antérieure en un clic.</p></div>
+      <div class="collab-item"><svg class="collab-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13a17 17 0 0 1 24 0"/><path d="M8.5 17.5a11 11 0 0 1 15 0"/><path d="M13 22a4.5 4.5 0 0 1 6 0"/><circle cx="16" cy="25.5" r="1"/></svg><h3>Coupures courtes</h3><p>Une courte coupure de réseau ne fait rien perdre : vos modifications partent au retour de la connexion.</p></div>
+    </div>
+    <div class="collab-acces"><p>Partager demande un compte gratuit : jusqu'à 10 coauteurs en écriture par projet, lecteurs sans limite. Sans compte, vous pouvez ouvrir un document partagé en lecture.</p><a class="btn btn-second" href="/inscription">Créer un compte</a></div>
   </section>
 
   <section class="section cadre apparait" id="modeles">
@@ -246,7 +270,7 @@
       <details><summary>Faut-il vraiment aucun compte ?</summary><p>Aucun. Un document créé sans compte est lié à ce navigateur et gardé 30 jours après votre dernière visite. Si vous effacez les cookies, vous perdez l'accès : créez un compte pour le garder.</p></details>
       <details><summary>Que deviennent mes documents si je crée un compte ensuite ?</summary><p>Ils passent sur votre compte, avec leurs fichiers et leur historique. Rien n'est recopié ni perdu.</p></details>
       <details><summary>Où vivent mes fichiers ?</summary><p>Sur notre serveur, {{hebergement_lieu}}. Vous pouvez tout exporter à tout moment.</p></details>
-      <details><summary>Est-ce vraiment collaboratif ?</summary><p>Oui : plusieurs personnes écrivent en même temps dans le même document, laissent des commentaires et proposent des modifications à accepter ou refuser. Le partage demande un compte.</p></details>
+      <details><summary>Est-ce vraiment collaboratif ?</summary><p>Oui : plusieurs personnes écrivent en même temps dans le même document, laissent des commentaires et proposent des modifications à accepter ou refuser. Le partage demande un compte gratuit : jusqu'à 10 coauteurs en écriture par projet, lecteurs sans limite.</p></details>
       <details><summary>Quels paquets LaTeX sont disponibles ?</summary><p>Toute la distribution TeX Live. Les commandes système (<code>\write18</code>) sont désactivées, pour la sécurité de tous.</p></details>
     </div>
   </section>
@@ -306,7 +330,7 @@
     });
   }
   // Le titre suit la langue tant que le visiteur n'a pas réécrit le source.
-  var defaut = { fr: 'Écrire en LaTeX, sans compte', en: 'Write in LaTeX, no account needed' };
+  var defaut = { fr: 'LaTeX, librement', en: 'LaTeX, freely' };
   function suivreLangue(l) {
     if (champ.value === defaut.fr || champ.value === defaut.en) { champ.value = defaut[l] || defaut.fr; composer(); }
   }

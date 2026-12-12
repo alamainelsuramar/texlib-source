@@ -22,24 +22,11 @@ import {
   lireConfig,
   validerConversion,
 } from './VisitorRules.mjs'
+import { nomProjet } from './Catalogue.mjs'
 
 const ICI = Path.dirname(fileURLToPath(import.meta.url))
 const DOSSIER_MODELES = process.env.TEXLIB_TEMPLATES_DIR || Path.resolve(ICI, '../../templates')
-const NOMS_MODELES = {
-  article: 'Article',
-  rapport: 'Rapport',
-  these: 'Thèse',
-  presentation: 'Présentation',
-  vide: 'Document',
-}
-// Version anglaise de chaque modèle : templates/<modèle>/en/
-const NOMS_MODELES_EN = {
-  article: 'Article',
-  rapport: 'Report',
-  these: 'Thesis',
-  presentation: 'Presentation',
-  vide: 'Document',
-}
+// Version anglaise de chaque modèle : templates/<modèle>/en/ ; noms des projets : Catalogue.mjs
 
 const config = lireConfig()
 
@@ -113,15 +100,14 @@ async function lireFichiersModele(modele, langue = 'fr') {
   return fichiers
 }
 
-/** Crée un projet à partir d'un des quatre modèles ; main.tex devient le document principal. */
+/** Crée un projet à partir d'un modèle du catalogue ; main.tex devient le document principal. */
 export async function creerProjetDepuisModele(userId, modele, langue = 'fr') {
   if (!estModeleValide(modele)) throw new Error('modèle inconnu')
   langue = langue === 'en' ? 'en' : 'fr'
   const fichiers = await lireFichiersModele(modele, langue)
   const principal = fichiers.find(f => f.nom === 'main.tex')
   if (!principal) throw new Error(`modèle ${modele} sans main.tex`)
-  const noms = langue === 'en' ? NOMS_MODELES_EN : NOMS_MODELES
-  const nom = `${noms[modele]} ${new Date().toLocaleDateString(langue === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`
+  const nom = `${nomProjet(modele, langue)} ${new Date().toLocaleDateString(langue === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`
   const projet = await ProjectCreationHandler.promises.createProjectFromSnippet(userId, nom, principal.lignes)
   for (const f of fichiers) {
     if (f.nom === 'main.tex') continue

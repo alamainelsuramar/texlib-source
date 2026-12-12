@@ -40,14 +40,14 @@
     // Accueil
     'Modifiez le source : le titre se recompose.': 'Edit the source: the title is typeset again.',
     'Montrer les boîtes et la colle': 'Show boxes and glue',
-    'Écrire en LaTeX, sans compte': 'Write in LaTeX, no account needed',
+    'LaTeX, librement': 'LaTeX, freely',
     'TeX compose chaque page en alignant des boîtes, séparées par une colle élastique.': 'TeX typesets each page by lining up boxes, separated by stretchable glue.',
     'Un éditeur LaTeX en ligne, libre et gratuit. Ouvrez un modèle et compilez tout de suite ; créez un compte seulement pour garder vos fichiers ou écrire à plusieurs.':
       'A free and open online LaTeX editor. Open a template and compile right away; create an account only to keep your files or write with others.',
     'Nouveau document': 'New document',
     'Aucune inscription. Un document sans compte est gardé 30 jours dans ce navigateur.': 'No sign-up. A document without an account is kept for 30 days in this browser.',
     'Compilation': 'Compilation', 'TeX Live complet, dans un conteneur isolé et sans réseau': 'Full TeX Live, in an isolated container with no network',
-    'Écrire à plusieurs': 'Write together', 'Temps réel, commentaires, suivi des modifications': 'Real time, comments, track changes',
+    'Écrire à plusieurs': 'Write together', 'Temps réel, commentaires, suggestions, historique': 'Real time, comments, suggestions, history',
     'Code': 'Code', 'Libre, licence AGPL v3': 'Free software, AGPL v3 licence',
     'Enregistré': 'Saved', 'Compiler': 'Compile', 'Aperçu de l\'éditeur': 'Editor preview',
     'Trois façons de l\'utiliser': 'Three ways to use it',
@@ -59,8 +59,22 @@
     'Vos projets sont gardés avec leur historique. Le compte se crée en une étape, à tout moment, sans rien perdre de ce que vous avez écrit.':
       'Your projects are kept with their history. The account is created in one step, at any time, without losing anything you wrote.',
     'À plusieurs': 'Together',
-    'Invitez vos coauteurs par lien. Chacun écrit dans le même document, avec commentaires et suivi des modifications.':
-      'Invite your co-authors by link. Everyone writes in the same document, with comments and track changes.',
+    'Invitez vos coauteurs par e-mail ou par lien. Chacun écrit dans le même document, avec commentaires, suggestions et historique.':
+      'Invite your co-authors by email or by link. Everyone writes in the same document, with comments, suggestions and history.',
+    'Un article, une thèse ou un rapport à plusieurs mains, dans le même document, sans abonnement.': 'An article, a thesis or a report written together, in the same document, with no subscription.',
+    'Temps réel': 'Real time',
+    'La frappe de chacun apparaît chez les autres en moins d\'une seconde, et l\'on voit qui est connecté.': 'What each person types appears for the others in under a second, and you can see who is online.',
+    'Par e-mail ou par lien, en lecture ou en écriture. Les invitations reçues s\'affichent dans vos documents.': 'By email or by link, read-only or with editing rights. Invitations you receive appear in your documents.',
+    'Commentaires et discussion': 'Comments and chat',
+    'Commentez un passage, répondez, marquez-le résolu. Chaque projet a sa discussion.': 'Comment on a passage, reply, mark it resolved. Each project has its own chat.',
+    'Mode suggestion': 'Suggestion mode',
+    'Les modifications deviennent des propositions, que l\'auteur accepte ou refuse une à une.': 'Edits become suggestions that the author accepts or rejects one by one.',
+    'Historique': 'History',
+    'Qui a écrit quoi et quand, des versions nommées, et le retour à une version antérieure en un clic.': 'Who wrote what and when, named versions, and going back to an earlier version in one click.',
+    'Coupures courtes': 'Short outages',
+    'Une courte coupure de réseau ne fait rien perdre : vos modifications partent au retour de la connexion.': 'A short network outage loses nothing: your edits are sent when the connection returns.',
+    'Partager demande un compte gratuit : jusqu\'à 10 coauteurs en écriture par projet, lecteurs sans limite. Sans compte, vous pouvez ouvrir un document partagé en lecture.':
+      'Sharing requires a free account: up to 10 co-authors with editing rights per project, unlimited readers. Without an account, you can open a shared document read-only.',
     'Quatre points de départ': 'Four starting points',
     'Un clic ouvre l\'éditeur avec un document prêt à compiler.': 'One click opens the editor with a document ready to compile.',
     'Article': 'Article', 'Article scientifique, une ou deux colonnes.': 'Scientific article, one or two columns.',
@@ -98,8 +112,8 @@
       'They move to your account, with their files and history. Nothing is copied or lost.',
     'Où vivent mes fichiers ?': 'Where do my files live?',
     'Est-ce vraiment collaboratif ?': 'Is it really collaborative?',
-    'Oui : plusieurs personnes écrivent en même temps dans le même document, laissent des commentaires et proposent des modifications à accepter ou refuser. Le partage demande un compte.':
-      'Yes: several people write in the same document at the same time, leave comments and suggest changes to accept or reject. Sharing requires an account.',
+    'Oui : plusieurs personnes écrivent en même temps dans le même document, laissent des commentaires et proposent des modifications à accepter ou refuser. Le partage demande un compte gratuit : jusqu\'à 10 coauteurs en écriture par projet, lecteurs sans limite.':
+      'Yes: several people write in the same document at the same time, leave comments and suggest changes to accept or reject. Sharing requires a free account: up to 10 co-authors with editing rights per project, unlimited readers.',
     'Quels paquets LaTeX sont disponibles ?': 'Which LaTeX packages are available?',
     'Toute la distribution TeX Live. Les commandes système (': 'The whole TeX Live distribution. System commands (',
     ') sont désactivées, pour la sécurité de tous.': ') are disabled, for everyone\'s safety.',
@@ -108,7 +122,10 @@
     // Modèles
     'Par quoi commencer ?': 'Where to start?',
     'Un clic ouvre l\'éditeur avec un document prêt à compiler. Aucun compte n\'est demandé.': 'One click opens the editor with a document ready to compile. No account required.',
-    'Filtrer les modèles': 'Filter templates', 'article, thèse, beamer…': 'article, thesis, beamer…',
+    'Des modèles libres, chacun avec son graphisme : un clic ouvre l\'éditeur avec un document prêt à compiler, à adapter à votre guise. Aucun compte n\'est demandé.':
+      'Free templates, each with its own design: one click opens the editor with a document ready to compile, to adapt as you like. No account required.',
+    'Catégories de modèles': 'Template categories',
+    'Filtrer les modèles': 'Filter templates', 'article, thèse, beamer…': 'article, thesis, beamer…', 'article, CV, poster, examen…': 'article, CV, poster, exam…',
     'Article scientifique, une ou deux colonnes, avec résumé et bibliographie.': 'Scientific article, one or two columns, with abstract and bibliography.',
     'Classe': 'Class', 'Moteur': 'Engine', 'Biblio': 'Bibliography', 'Ouvrir dans l\'éditeur': 'Open in the editor',
     'Rapport technique ou rapport de stage, page de garde et table des matières.': 'Technical or internship report, title page and table of contents.',
@@ -182,6 +199,10 @@
   };
 
   // Textes composés (nombres, noms, réglages du serveur)
+  // Traductions propres à une page (galerie des modèles), fournies par le serveur.
+  var extra = document.getElementById('texlib-traductions');
+  if (extra) { try { var t = JSON.parse(extra.textContent); for (var k in t) if (!Object.prototype.hasOwnProperty.call(EN, k)) EN[k] = t[k]; } catch (e) {} }
+
   function pluriel(n, mot) { return n + ' ' + mot + (+n > 1 ? 's' : ''); }
   var REGLES = [
     [/^Il y a (\d+) minutes?$/, function (m, n) { return pluriel(n, 'minute') + ' ago'; }],

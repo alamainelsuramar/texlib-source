@@ -1,0 +1,101 @@
+% Modèle TexLib « Poster scientifique A0 ». Licence CC0 1.0 : réutilisable librement, sans condition.
+\documentclass[25pt,a0paper,portrait,margin=0mm,innermargin=25mm,blockverticalspace=18mm,colspace=18mm,subcolspace=8mm]{tikzposter}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usetikzlibrary{babel}
+\usepackage{libertinus}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning}
+\tikzposterlatexaffectionproofoff
+
+\definecolor{accent}{HTML}{1F4FD8}
+\definecolor{encre}{HTML}{111318}
+\definecolor{aplat}{HTML}{F3F5FA}
+\definecolorstyle{TexLib}{
+  \colorlet{colorOne}{accent}\colorlet{colorTwo}{encre}\colorlet{colorThree}{aplat}
+}{
+  \colorlet{backgroundcolor}{white}\colorlet{framecolor}{white}
+  \colorlet{titlefgcolor}{encre}\colorlet{titlebgcolor}{white}
+  \colorlet{blocktitlefgcolor}{accent}\colorlet{blocktitlebgcolor}{white}
+  \colorlet{blockbodyfgcolor}{encre}\colorlet{blockbodybgcolor}{white}
+  \colorlet{innerblocktitlefgcolor}{encre}\colorlet{innerblocktitlebgcolor}{aplat}
+  \colorlet{innerblockbodyfgcolor}{encre}\colorlet{innerblockbodybgcolor}{aplat}
+  \colorlet{notefgcolor}{encre}\colorlet{notebgcolor}{aplat}\colorlet{notefrcolor}{aplat}
+}
+\usecolorstyle{TexLib}
+\useblockstyle{Minimal}
+\usetitlestyle{Empty}
+\usebackgroundstyle{Default}
+
+\title{\parbox{0.8\linewidth}{\centering Titre du poster, clair et court}}
+\author{Prénom Nom, Prénom Nom}
+\institute{Laboratoire, établissement \quad·\quad prenom.nom@exemple.fr}
+
+\begin{document}
+\maketitle[titletotopverticalspace=40mm]
+
+\begin{columns}
+\column{0.5}
+\block{Contexte}{
+  La question étudiée, en trois phrases, et pourquoi elle compte. Ce qu'on savait déjà, ce qui manquait, et ce que ce travail apporte de nouveau.
+  \begin{itemize}
+    \item Premier constat, avec sa référence.
+    \item Deuxième constat.
+    \item La lacune que ce travail comble.
+  \end{itemize}
+  \vspace{1em}
+  \innerblock{Objectif}{Ce que ce travail cherche à montrer.}
+}
+\block{Méthode}{
+  Le modèle, le dispositif ou les données, et la manière dont ils ont été obtenus.
+  \begin{enumerate}
+    \item Préparation des échantillons.
+    \item Mesures, répétées trois fois.
+    \item Analyse statistique.
+  \end{enumerate}
+  \[ \frac{\partial u}{\partial t} = D\,\nabla^2 u \]
+  \begin{tikzfigure}
+  \begin{tikzpicture}[etape/.style={draw=accent,line width=2pt,fill=aplat,minimum width=11cm,minimum height=4.5cm,align=center,font=\bfseries}, node distance=3cm, >=latex]
+    \node[etape] (a) {Échantillons};
+    \node[etape,right=of a] (b) {Mesures};
+    \node[etape,right=of b] (c) {Analyse};
+    \draw[->,line width=3pt,accent] (a) -- (b); \draw[->,line width=3pt,accent] (b) -- (c);
+  \end{tikzpicture}
+  \end{tikzfigure}
+}
+
+\column{0.5}
+\block{Résultats}{
+  \begin{tikzfigure}[Mesures et modèle : remplacez par vos données.]
+  \begin{tikzpicture}
+  \begin{axis}[width=0.9\linewidth,height=28cm,xlabel={Temps (h)},ylabel={Concentration},axis lines=left,xmin=0,xmax=6.3,ymin=0,ymax=1.05,xtick={0,1,...,6},ytick={0,0.25,0.5,0.75,1},/pgf/number format/use comma,grid=major,grid style={draw=black!10},legend pos=south east,legend style={draw=none},every axis plot/.append style={line width=3pt}]
+    \addplot[only marks,mark=*,mark size=8pt,accent] coordinates {(0,0.05) (1,0.38) (2,0.61) (3,0.78) (4,0.86) (5,0.93) (6,0.95)};
+    \addplot[encre,domain=0:6,samples=60] {1-exp(-0.5*x)};
+    \legend{Mesures,Modèle}
+  \end{axis}
+  \end{tikzpicture}
+  \end{tikzfigure}
+  \begin{tikzfigure}[Une figure ou un tableau par résultat principal.]
+  \Large\begin{tabular}{lrr}
+    \toprule
+    Essai & Valeur & Écart \\
+    \midrule
+    A & 1,02 & 0,10 \\
+    B & 0,97 & 0,08 \\
+    \bottomrule
+  \end{tabular}
+  \end{tikzfigure}
+}
+\block{Conclusion}{
+  Ce qu'il faut retenir, en une ou deux phrases.
+  \vspace{1em}
+  \innerblock{Perspectives}{La suite du travail, et ce qui reste ouvert.}
+}
+\block{Références}{
+  \small D.~E. Knuth, \emph{The \TeX book}, Addison-Wesley, 1984.
+}
+\end{columns}
+\end{document}

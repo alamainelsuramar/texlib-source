@@ -1,0 +1,47 @@
+% Modèle TexLib « Feuille d'exercices ou examen ». Licence CC0 1.0 : réutilisable librement, sans condition.
+% Classe exam : \printanswers (en tête du document) affiche les corrigés.
+\documentclass[11pt,a4paper,addpoints]{exam}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+% \printanswers
+\pointpoints{point}{points}
+\qformat{\textbf{Exercice \thequestion}\quad(\totalpoints~\points)\hfill}
+\renewcommand{\solutiontitle}{\noindent\textbf{Corrigé.}\enspace}
+\pagestyle{headandfoot}
+\firstpageheader{Établissement}{}{Année 2026--2027}
+\runningheader{Matière}{}{Feuille 1}
+\footer{}{Page \thepage\ sur \numpages}{}
+\headrule
+
+\begin{document}
+\begin{center}
+  {\Large\bfseries Matière : feuille d'exercices n\textsuperscript{o}~1}\par\medskip
+  Durée : 1 h \quad·\quad Documents non autorisés \quad·\quad Total : \numpoints~points
+\end{center}
+\vspace{1em}
+\noindent Nom, prénom : \makebox[8cm]{\dotfill}
+
+\begin{questions}
+\question[4] Calculer la dérivée de $f(x) = x^2 \ln x$ sur $]0, +\infty[$.
+\begin{solution}
+$f'(x) = 2x \ln x + x$.
+\end{solution}
+
+\question Soit la suite $(u_n)$ définie par $u_0 = 1$ et $u_{n+1} = \frac{1}{2} u_n + 1$.
+\begin{parts}
+  \part[2] Calculer $u_1$ et $u_2$.
+  \part[3] Montrer que $(u_n)$ est majorée par $2$.
+  \part[3] En déduire qu'elle converge et donner sa limite.
+\end{parts}
+
+\question[3] Répondre par vrai ou faux, en justifiant.
+\begin{choices}
+  \choice Toute suite croissante est minorée.
+  \choice Toute suite bornée converge.
+\end{choices}
+\end{questions}
+\end{document}

@@ -3,7 +3,9 @@
 
 const JOUR_MS = 24 * 60 * 60 * 1000
 
-export const MODELES = ['article', 'rapport', 'these', 'presentation', 'vide']
+import { IDS_MODELES } from './Catalogue.mjs'
+
+export const MODELES = IDS_MODELES
 
 export const DOMAINE_VISITEUR = 'visiteur.invalid' // .invalid : domaine réservé (RFC 2606), jamais distribuable
 

@@ -100,9 +100,9 @@ Idée du responsable (12/12/2026) : pour chaque type de document, proposer des m
 
 | Phase | Contenu | Effort |
 |---|---|---|
-| **G0. Vérifier** | Activer la galerie en local, publier, utiliser, vignettes (cloisonnement), règles visiteur et quota de création depuis la galerie. | Court |
-| **G1. Collection TexLib** | Les modèles par type et par graphisme, FR et EN, testés à la compilation. | Moyen à long, selon le nombre |
-| **G2. Galerie sur `/modeles`** | Catégories, aperçus, recherche, « Utiliser ce modèle ». | Moyen |
+| **G0. Vérifier** (fait le 12/12) | Activer la galerie en local, publier, utiliser, vignettes (cloisonnement), règles visiteur et quota de création depuis la galerie. | Court |
+| **G1. Collection TexLib** (fait le 12/12 : 11 modèles) | Les modèles par type et par graphisme, FR et EN, testés à la compilation. | Moyen à long, selon le nombre |
+| **G2. Galerie sur `/modeles`** (fait le 12/12) | Catégories, aperçus, recherche, « Utiliser ce modèle ». | Moyen |
 | **G3. Contributions** | Modération, licence, signalement, mention dans les conditions d'utilisation (texte validé par le responsable). | Moyen |
 
 ## 7. Décisions attendues

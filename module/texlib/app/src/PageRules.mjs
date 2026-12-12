@@ -67,7 +67,8 @@ export function filtrerGaranties(html, config) {
 export function remplir(html, valeurs) {
   return html.replace(/\{\{([a-z_]+)\}\}/g, (m, cle) => {
     if (!(cle in valeurs)) return m
-    return cle === 'contenu' ? String(valeurs[cle]) : echapper(valeurs[cle])
+    // Valeurs déjà construites et échappées par le module : contenu des pages légales, galerie, traductions.
+    return ['contenu', 'galerie', 'traductions'].includes(cle) ? String(valeurs[cle]) : echapper(valeurs[cle])
   })
 }
 

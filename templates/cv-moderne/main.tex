@@ -1,0 +1,60 @@
+% Modèle TexLib « CV, graphisme moderne ». Licence CC0 1.0 : réutilisable librement, sans condition.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[default]{sourcesanspro}
+\usepackage{microtype}
+\usepackage[a4paper,margin=0pt]{geometry}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{1F4FD8}
+\definecolor{aplat}{HTML}{F3F5FA}
+\definecolor{second}{HTML}{5B6170}
+\usepackage{eso-pic}
+\usepackage[hidelinks]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\rubrique}[1]{\par\vspace{1.6em}{\color{accent}\small\bfseries\MakeUppercase{#1}}\par\vspace{.3em}{\color{accent}\rule{1.2cm}{1.2pt}}\par\vspace{.8em}}
+\newcommand{\poste}[4]{\textbf{#1}\hfill{\color{second}\small #2}\par{\color{second}#3}\par\vspace{.2em}{\small #4}\par\vspace{1em}}
+
+\begin{document}
+% Bandeau latéral : un aplat de couleur derrière la colonne de gauche.
+\AddToShipoutPictureBG{\AtPageLowerLeft{\color{aplat}\rule{.32\paperwidth}{\paperheight}}}
+\noindent\hspace*{1.2cm}\begin{minipage}[t]{\dimexpr.32\paperwidth-2.2cm}
+\vspace{2.2cm}
+{\LARGE\bfseries Prénom\\Nom}\par\vspace{.6em}
+{\color{accent}Intitulé du poste}
+
+\rubrique{Contact}
+\small Ville\\[2pt]
+06 00 00 00 00\\[2pt]
+\href{mailto:prenom.nom@exemple.fr}{prenom.nom@exemple.fr}\\[2pt]
+\href{https://exemple.fr}{exemple.fr}
+
+\rubrique{Compétences}
+Outil, outil, méthode\\[2pt]
+Méthode, méthode\\[2pt]
+Gestion de projet
+
+\rubrique{Langues}
+Français, langue maternelle\\[2pt]
+Anglais, courant\\[2pt]
+Espagnol, notions
+\end{minipage}%
+\hspace{2.2cm}%
+\begin{minipage}[t]{\dimexpr.68\paperwidth-2.6cm}
+\vspace{2.2cm}
+\rubrique{Profil}
+Deux ou trois lignes : ce que vous savez faire, ce que vous cherchez, ce qui vous distingue.
+
+\rubrique{Expérience}
+\poste{Intitulé du poste}{2023 -- auj.}{Employeur, ville}{Missions principales, et un résultat chiffré qui montre l'effet de votre travail.}
+\poste{Intitulé du poste}{2020 -- 2023}{Employeur, ville}{Missions principales, et un résultat chiffré.}
+
+\rubrique{Formation}
+\poste{Diplôme, spécialité}{2020}{Établissement, ville}{Mention, mémoire ou projet marquant.}
+\poste{Diplôme, spécialité}{2017}{Établissement, ville}{}
+
+\rubrique{Centres d'intérêt}
+Deux ou trois activités, avec un détail concret.
+\end{minipage}
+\end{document}
