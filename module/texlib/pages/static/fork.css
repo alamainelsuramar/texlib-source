@@ -1,0 +1,244 @@
+/* TexLib — habillage des pages du logiciel d'origine (connexion, déconnexion, mot de passe,
+   activation, erreurs, réglages du compte) et des fenêtres et boutons du tableau et de l'éditeur.
+   Feuille ajoutée à la page rendue (PageRouter), aucun fichier du fork n'est modifié.
+   Jetons : docs/DESIGN.md. Boutons rectangulaires : principal jaune « colle » à filet noir,
+   secondaire au filet ; titres en serif ; fond blanc, nuit #0E1116 ; trait d'accent. */
+
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url(/texlib/static/polices/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url(/texlib/static/polices/ibm-plex-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url(/texlib/static/polices/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Old Standard TT"; font-weight: 400; font-style: normal; font-display: swap; src: url(/texlib/static/polices/old-standard-tt-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Old Standard TT"; font-weight: 700; font-style: normal; font-display: swap; src: url(/texlib/static/polices/old-standard-tt-latin-700-normal.woff2) format("woff2"); }
+
+/* ---------- Jetons ---------- */
+:root {
+  --tl-fond: #FFFFFF; --tl-aplat: #F4F6FA; --tl-titre: #000000; --tl-texte: #222222; --tl-second: #555B66;
+  --tl-filet: #D9DDE5; --tl-boite: #1F5FFF; --tl-colle: #FFCF24; --tl-bord-bouton: #000000;
+  --tl-serif: "Old Standard TT", "Latin Modern Roman", Georgia, serif;
+  --tl-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html.texlib-site[data-theme="nuit"] {
+  --tl-fond: #0E1116; --tl-aplat: #161B23; --tl-titre: #F2F3F5; --tl-texte: #D7DAE0; --tl-second: #9AA2AF;
+  --tl-filet: #2A313C; --tl-boite: #7FA2FF; --tl-bord-bouton: #FFCF24;
+  color-scheme: dark;
+}
+/* Éditeur et tableau : les fenêtres suivent le thème du logiciel (nuit par défaut, « light » au jour). */
+.ide-redesign-main, body.editor, #ide-root {
+  --tl-fond: var(--bg-primary-themed, #0E1116); --tl-aplat: var(--bg-secondary-themed, #161B23);
+  --tl-titre: var(--content-primary-themed, #F2F3F5); --tl-texte: var(--content-primary-themed, #D7DAE0);
+  --tl-second: var(--content-secondary-themed, #9AA2AF); --tl-filet: var(--border-divider-themed, #2A313C);
+}
+
+/* ---------- Pages du site : fond, texte, police ---------- */
+html.texlib-site body {
+  --bs-body-bg: var(--tl-fond); --bs-body-color: var(--tl-texte);
+  --bs-body-font-family: var(--tl-sans); --bs-border-color: var(--tl-filet);
+  --bs-border-color-translucent: var(--tl-filet); --bs-emphasis-color: var(--tl-titre);
+  --bs-heading-color: var(--tl-titre); --bs-link-color: var(--tl-titre); --bs-link-hover-color: var(--tl-boite);
+  --bs-secondary-color: var(--tl-second);
+  --bg-light-primary: var(--tl-fond); --bg-light-secondary: var(--tl-aplat);
+  --content-primary: var(--tl-titre); --content-secondary: var(--tl-second);
+  --border-primary: var(--tl-filet); --border-divider: var(--tl-filet);
+  --link-ui: var(--tl-boite); --link-ui-hover: var(--tl-boite); --link-color: var(--tl-titre);
+  --font-sans: var(--tl-sans);
+  background: var(--tl-fond) !important; color: var(--tl-texte);
+  font-family: var(--tl-sans);
+  transition: background .25s, color .25s;
+}
+html.texlib-site .content-alt, html.texlib-site main, html.texlib-site .content { background: var(--tl-fond) !important; }
+html.texlib-site a:not(.btn) { color: var(--tl-titre); text-underline-offset: 3px; }
+html.texlib-site a:not(.btn):hover { color: var(--tl-boite); }
+html.texlib-site :focus-visible { outline: 2px solid var(--tl-boite) !important; outline-offset: 3px; box-shadow: none !important; }
+
+/* Titres en serif, avec le trait d'accent jaune au-dessus du titre principal */
+html.texlib-site h1, html.texlib-site h2, html.texlib-site h3, html.texlib-site .h3,
+html.texlib-site .page-header h1, html.texlib-site .card-title {
+  font-family: var(--tl-serif) !important; color: var(--tl-titre) !important; letter-spacing: -.01em;
+}
+html.texlib-site h1, html.texlib-site main h1.h3 { font-weight: 400 !important; font-size: clamp(2rem, 4.4vw, 2.75rem) !important; line-height: 1.1 !important; }
+html.texlib-site main h1::before {
+  content: ""; display: block; width: 48px; height: 3px; background: var(--tl-colle); margin: 0 0 20px;
+}
+html.texlib-site h2 { font-weight: 700 !important; }
+html.texlib-site .page-header { border-bottom: 1px solid var(--tl-filet) !important; padding-bottom: 16px; margin-bottom: 24px; }
+
+/* Cartes : plus de carte grise sur fond gris ; un cadre au filet, trait bleu à gauche */
+html.texlib-site .card {
+  --bs-card-bg: var(--tl-fond); --bs-card-border-color: var(--tl-filet); --bs-card-color: var(--tl-texte);
+  border: 1px solid var(--tl-filet) !important; border-left: 3px solid var(--tl-boite) !important;
+  border-radius: 2px !important; box-shadow: none !important; background: var(--tl-fond) !important;
+}
+html.texlib-site .card-body { padding: 40px 44px !important; }
+@media (max-width: 600px) { html.texlib-site .card-body { padding: 28px 22px !important; } }
+html.texlib-site .container.full-height, html.texlib-site main.full-height { padding-top: 64px; }
+
+/* Logo d'origine remplacé par le symbole TexLib */
+html.texlib-site .auth-aux-logo img, html.texlib-site .error-container img, html.texlib-site img[src*="ol-brand"] {
+  content: url('/texlib/static/texlib-symbole.svg'); width: 52px; height: 52px;
+}
+html.texlib-site[data-theme="nuit"] .auth-aux-logo img, html.texlib-site[data-theme="nuit"] img[src*="ol-brand"] {
+  content: url('/texlib/static/texlib-symbole-nuit.svg');
+}
+:root, body, .website-redesign {
+  --navbar-brand-image-url: url('/texlib/static/texlib-symbole.svg') !important;
+  --navbar-brand-image-default-url: url('/texlib/static/texlib-symbole.svg') !important;
+  --navbar-brand-image-redesign-url: url('/texlib/static/texlib-symbole.svg') !important;
+}
+html.texlib-site[data-theme="nuit"] body {
+  --navbar-brand-image-url: url('/texlib/static/texlib-symbole-nuit.svg') !important;
+  --navbar-brand-image-redesign-url: url('/texlib/static/texlib-symbole-nuit.svg') !important;
+}
+html.texlib-site .navbar-default, html.texlib-site .navbar {
+  background: var(--tl-fond) !important; border-bottom: 1px solid var(--tl-filet) !important; box-shadow: none !important;
+}
+html.texlib-site .navbar a, html.texlib-site .navbar .nav-link { color: var(--tl-texte) !important; font-weight: 500; }
+html.texlib-site .navbar-title { font: 500 1.75rem/1 var(--tl-serif) !important; color: var(--tl-titre) !important; letter-spacing: -.01em; }
+html.texlib-site .navbar .primary .nav-link, html.texlib-site .navbar .nav-link[href="/register"] {
+  background: var(--tl-colle) !important; color: #000 !important; border: 1.5px solid var(--tl-bord-bouton) !important;
+  border-radius: 2px !important; padding: 8px 18px !important; font-weight: 600;
+}
+html.texlib-site .navbar-brand { background-size: 40px 40px !important; min-width: 48px; }
+html.texlib-site footer, html.texlib-site .site-footer, html.texlib-site .fat-footer, html.texlib-site .thin-footer footer {
+  background: var(--tl-fond) !important; color: var(--tl-second) !important; border-top: 1px solid var(--tl-filet) !important;
+}
+
+/* Champs */
+html.texlib-site .form-control, html.texlib-site .form-select, html.texlib-site input[type="email"],
+html.texlib-site input[type="password"], html.texlib-site input[type="text"] {
+  min-height: 48px; border: 1px solid var(--tl-second) !important; border-radius: 2px !important;
+  background: var(--tl-fond) !important; color: var(--tl-texte) !important; font: 400 1rem var(--tl-sans);
+}
+html.texlib-site .form-control:focus, html.texlib-site .form-select:focus {
+  border-color: var(--tl-boite) !important; outline: 2px solid var(--tl-boite) !important; outline-offset: -1px; box-shadow: none !important;
+}
+html.texlib-site .form-label, html.texlib-site label { color: var(--tl-titre); font-weight: 500; }
+html.texlib-site .form-text, html.texlib-site .text-muted { color: var(--tl-second) !important; }
+
+/* Messages : aplat, filet à gauche, sans arrondi */
+html.texlib-site .notification, .ide-redesign-main .notification, .modal .notification {
+  border-radius: 2px !important; border-width: 0 0 0 3px !important;
+}
+html.texlib-site .notification { background: var(--tl-aplat) !important; color: var(--tl-texte) !important; }
+html.texlib-site .notification-type-error { border-left-color: #C62828 !important; }
+html.texlib-site .notification-type-info { border-left-color: var(--tl-boite) !important; }
+html.texlib-site .notification-type-success { border-left-color: #1E8E3E !important; }
+html.texlib-site .notification-type-warning { border-left-color: var(--tl-colle) !important; }
+html.texlib-site .notification .notification-content, html.texlib-site .notification a { color: var(--tl-texte) !important; }
+
+/* Bannière de cookies */
+html.texlib-site .cookie-banner { background: var(--tl-aplat) !important; color: var(--tl-texte) !important; border-top: 1px solid var(--tl-filet); border-left: 3px solid var(--tl-colle); border-radius: 2px !important; }
+
+/* ---------- Boutons : partout (site, tableau, éditeur, fenêtres) ---------- */
+.btn {
+  --bs-btn-border-radius: 2px; --bs-btn-font-family: var(--tl-sans);
+  border-radius: 2px !important;
+  font-family: var(--tl-sans); font-weight: 600;
+  transition: transform .15s, box-shadow .15s, background .15s, border-color .15s;
+}
+html.texlib-site .btn:not(.btn-sm):not(.btn-link) { min-height: 44px; padding-left: 22px; padding-right: 22px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+.btn-primary, .btn-premium {
+  --bs-btn-color: #000; --bs-btn-bg: var(--tl-colle); --bs-btn-border-color: var(--tl-bord-bouton, #000);
+  --bs-btn-hover-color: #000; --bs-btn-hover-bg: var(--tl-colle); --bs-btn-hover-border-color: var(--tl-bord-bouton, #000);
+  --bs-btn-active-color: #000; --bs-btn-active-bg: #F2BE00; --bs-btn-active-border-color: var(--tl-bord-bouton, #000);
+  --bs-btn-border-width: 1.5px;
+  background: var(--tl-colle) !important; color: #000 !important;
+  border: 1.5px solid var(--tl-bord-bouton, #000) !important;
+}
+.btn-primary *, .btn-premium * { color: #000 !important; }
+.btn-primary:hover:not(:disabled), .btn-premium:hover:not(:disabled) {
+  box-shadow: 3px 3px 0 var(--tl-bord-bouton, #000) !important; transform: translate(-1px, -1px);
+}
+.btn-primary:disabled, .btn-primary.disabled { opacity: .55 !important; box-shadow: none !important; transform: none; }
+/* Dans l'éditeur sombre, le filet du bouton principal devient jaune (comme sur les pages en nuit) */
+.ide-redesign-main .btn-primary, #ide-root .btn-primary, [data-theme="default"] .btn-primary { --tl-bord-bouton: #FFCF24; }
+[data-theme="light"] .ide-redesign-main .btn-primary, .light-theme .btn-primary { --tl-bord-bouton: #000; }
+
+.btn-secondary, .btn-ghost, .btn-default, .btn-info {
+  --bs-btn-color: var(--tl-titre); --bs-btn-bg: transparent; --bs-btn-border-color: var(--tl-titre);
+  --bs-btn-hover-color: var(--tl-titre); --bs-btn-hover-bg: var(--tl-aplat); --bs-btn-hover-border-color: var(--tl-titre);
+  --bs-btn-active-color: var(--tl-titre); --bs-btn-active-bg: var(--tl-aplat); --bs-btn-active-border-color: var(--tl-titre);
+  --bs-btn-border-width: 1px;
+  border-radius: 2px !important;
+}
+html.texlib-site .btn-secondary, html.texlib-site .btn-ghost, html.texlib-site .btn-default,
+.modal .btn-secondary, .modal .btn-default {
+  background: transparent !important; color: var(--tl-titre) !important; border: 1px solid var(--tl-titre) !important;
+}
+html.texlib-site .btn-secondary:hover, html.texlib-site .btn-ghost:hover, .modal .btn-secondary:hover { background: var(--tl-aplat) !important; }
+html.texlib-site .btn-ghost { border-color: var(--tl-filet) !important; }
+
+.btn-danger, .btn-danger-ghost {
+  --bs-btn-bg: #B3261E; --bs-btn-border-color: #B3261E; --bs-btn-hover-bg: #8C1D18; --bs-btn-hover-border-color: #8C1D18;
+  --bs-btn-color: #fff; --bs-btn-hover-color: #fff;
+}
+.btn-danger { border-radius: 2px !important; }
+
+/* ---------- Fenêtres (confirmation, partage, réglages…) ---------- */
+.modal {
+  --bs-modal-border-radius: 2px; --bs-modal-inner-border-radius: 2px;
+  --bs-modal-box-shadow: none; --bs-modal-header-padding: 24px 28px 16px; --bs-modal-padding: 20px 28px;
+}
+.modal .modal-content {
+  border-radius: 2px !important; border: 1px solid var(--tl-filet) !important;
+  border-top: 3px solid var(--tl-colle) !important; box-shadow: 0 24px 48px rgba(0, 0, 0, .18) !important;
+}
+.modal .modal-title, .modal .modal-header h3, .modal .modal-header h4 {
+  font-family: var(--tl-serif) !important; font-weight: 700 !important; font-size: 1.5rem !important;
+  line-height: 1.2; letter-spacing: -.01em;
+}
+.modal .modal-header { border-bottom: 1px solid var(--tl-filet) !important; }
+.modal .modal-footer { border-top: 1px solid var(--tl-filet) !important; padding: 16px 28px !important; gap: 10px; }
+.modal .form-control, .modal .form-select { border-radius: 2px !important; }
+.modal-backdrop { --bs-backdrop-bg: #0E1116; --bs-backdrop-opacity: .55; }
+
+/* Menus déroulants et badges : formes droites */
+.dropdown-menu { --bs-dropdown-border-radius: 2px; border-radius: 2px !important; }
+.dropdown-menu .dropdown-item { border-radius: 2px !important; }
+.badge, .tag, .badge-tag { border-radius: 2px !important; }
+.form-check-input { border-radius: 2px; }
+.form-check-input:checked { background-color: var(--tl-boite) !important; border-color: var(--tl-boite) !important; }
+
+/* ---------- Pages d'erreur (404, 500) ---------- */
+html.texlib-site .error-container { max-width: 640px; margin: 0 auto; padding: 96px 24px; text-align: left !important; }
+html.texlib-site .error-container .error-details { color: var(--tl-texte); }
+html.texlib-site .error-container .error-status, html.texlib-site .error-container h1 { text-align: left !important; }
+html.texlib-site .error-details, html.texlib-site .error-container p { color: var(--tl-second) !important; font-size: 1.125rem; }
+html.texlib-site a.error-btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 2px !important;
+  background: var(--tl-colle) !important; color: #000 !important; border: 1.5px solid var(--tl-bord-bouton) !important;
+  font: 600 .9375rem/1 var(--tl-sans); text-decoration: none; transition: transform .15s, box-shadow .15s;
+}
+html.texlib-site a.error-btn:hover { color: #000 !important; box-shadow: 3px 3px 0 var(--tl-bord-bouton); transform: translate(-1px, -1px); }
+
+/* Pied de page du logiciel : liens sobres ; son sélecteur de langue est remplacé par la bascule FR | EN */
+html.texlib-site footer a { color: var(--tl-second) !important; }
+html.texlib-site footer a:hover { color: var(--tl-boite) !important; }
+html.texlib-site footer .language-picker, html.texlib-site footer #language-picker-toggle,
+html.texlib-site footer .dropdown:has(#language-picker-toggle) { display: none !important; }
+
+/* ---------- Bascules Jour | Nuit et FR | EN des pages du logiciel (fork.js) ---------- */
+#texlib-bascules-site {
+  position: fixed; top: 14px; right: 16px; z-index: 1030; display: flex; gap: 8px;
+  font: 600 12px/1 var(--tl-sans); letter-spacing: .04em;
+}
+#texlib-bascules-site .paire { display: flex; }
+#texlib-bascules-site button {
+  height: 30px; min-width: 44px; padding: 0 10px; cursor: pointer; margin-left: -1px;
+  border: 1px solid var(--tl-filet); background: var(--tl-fond); color: var(--tl-texte); border-radius: 0;
+}
+#texlib-bascules-site button:first-child { margin-left: 0; border-radius: 2px 0 0 2px; }
+#texlib-bascules-site button:last-child { border-radius: 0 2px 2px 0; }
+#texlib-bascules-site button:hover { border-color: var(--tl-colle); position: relative; }
+#texlib-bascules-site button[aria-pressed="true"] { background: var(--tl-titre); border-color: var(--tl-titre); color: var(--tl-fond); cursor: default; position: relative; }
+/* Sous une barre de navigation, les bascules descendent en bas à droite */
+html.texlib-site.avec-navbar #texlib-bascules-site { top: auto; bottom: 16px; }
+/* Sur mobile, sous une barre de navigation, elles se placent en fin de page au lieu de flotter sur les champs */
+@media (max-width: 600px) {
+  html.texlib-site.avec-navbar #texlib-bascules-site { position: static; justify-content: flex-end; padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, html.texlib-site body { transition: none !important; }
+  .btn-primary:hover:not(:disabled) { transform: none; }
+}

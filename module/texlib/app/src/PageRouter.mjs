@@ -7,7 +7,7 @@ import { RateLimiter } from '../../../../app/src/infrastructure/RateLimiter.mjs'
 import SessionManager from '../../../../app/src/Features/Authentication/SessionManager.mjs'
 import PageController, { DOSSIER_PAGES } from './PageController.mjs'
 import VisitorManager from './VisitorManager.mjs'
-import { insererFeuilles } from './PageRules.mjs'
+import { estPageEditeur, insererFeuilles, insererHabillageSite, lireConfigPages } from './PageRules.mjs'
 
 const limiteInscription = new RateLimiter('texlib-register', { points: 10, duration: 3600 })
 
@@ -56,29 +56,33 @@ export default {
       pageHtml(req) && !('classique' in req.query) ? res.redirect('/tableau') : next()
     )
 
-    // Éditeur du fork, et page « Vous rejoignez » d'un lien en lecture : on ajoute notre habillage
-    // à la page rendue, sans toucher au cœur.
-    const habiller = (req, res, next) => {
-      const render = res.render.bind(res)
-      res.render = (vue, locals, cb) => {
-        if (typeof locals === 'function') { cb = locals; locals = {} }
-        render(vue, locals, async (err, html) => {
-          if (err) return cb ? cb(err) : next(err)
-          let visiteur = false
-          try { visiteur = await VisitorManager.estVisiteur(SessionManager.getLoggedInUserId(req.session)) } catch {}
-          const resultat = insererFeuilles(html, visiteur, VERSION_EDITEUR)
-          if (cb) return cb(null, resultat)
-          res.send(resultat)
-        })
-      }
-      next()
+    // Pages rendues par le fork : on ajoute notre habillage à la page rendue, sans toucher au cœur.
+    // Éditeur et page « Vous rejoignez » d'un lien en lecture : feuilles de l'éditeur ;
+    // autres pages (connexion, mot de passe, activation, erreurs 404 et 500, réglages) : habillage du site.
+    // Nos propres pages sont envoyées par res.send et ne passent pas ici.
+    // Toutes les réponses d'Express, y compris celles des routes du fork enregistrées avant les modules
+    // et des gestionnaires d'erreurs (400, 404, 500) : on enveloppe res.render une seule fois.
+    const renderOrigine = express.response.render
+    express.response.render = function (vue, locals, cb) {
+      const res = this
+      const req = res.req
+      if (typeof locals === 'function') { cb = locals; locals = {} }
+      renderOrigine.call(res, vue, locals, async (err, html) => {
+        if (err) return cb ? cb(err) : req.next(err)
+        let resultat = html
+        try {
+          if (estPageEditeur(req.path)) {
+            let visiteur = false
+            try { visiteur = await VisitorManager.estVisiteur(SessionManager.getLoggedInUserId(req.session)) } catch {}
+            resultat = insererFeuilles(html, visiteur, VERSION_EDITEUR)
+          } else {
+            resultat = insererHabillageSite(html, VERSION_EDITEUR, lireConfigPages().source)
+          }
+        } catch {}
+        if (cb) return cb(null, resultat)
+        res.send(resultat)
+      })
     }
-    webRouter.get('/project/:Project_id', (req, res, next) =>
-      pageHtml(req) && /^[a-f0-9]{24}$/.test(req.params.Project_id) ? habiller(req, res, next) : next()
-    )
-    webRouter.get('/read/:jeton', (req, res, next) =>
-      pageHtml(req) && /^[a-z]{12}$/.test(req.params.jeton) ? habiller(req, res, next) : next()
-    )
 
     for (const p of ['/', '/accueil', '/modeles', '/inscription', '/tableau']) {
       AuthenticationController.addEndpointToLoginWhitelist(p)

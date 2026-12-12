@@ -94,10 +94,30 @@ export function politiqueSecurite(nonce) {
 
 /** Ajoute l'habillage TexLib à une page de l'éditeur (et la feuille visiteur si besoin). */
 export function insererFeuilles(html, visiteur, version = '1') {
-  const liens = `<link rel="stylesheet" href="/texlib/static/editeur.css?v=${version}">` +
+  const liens = `<link rel="stylesheet" href="/texlib/static/fork.css?v=${version}">` +
+    `<link rel="stylesheet" href="/texlib/static/editeur.css?v=${version}">` +
     (visiteur ? `<link rel="stylesheet" href="/texlib/static/editeur-visiteur.css?v=${version}">` : '')
   // Raccourci jour / nuit : script autorisé par le nonce que le fork a déjà mis dans la page (sa CSP l'exige).
   const nonce = (html.match(/<script[^>]*\snonce="([\w+/=-]+)"/) || [])[1]
   const script = nonce ? `<script nonce="${nonce}" src="/texlib/static/editeur.js?v=${version}" defer></script>` : ''
   return html.includes('</head>') ? html.replace('</head>', liens + script + '</head>') : html
+}
+
+/** Pages de l'éditeur du fork, habillées par insererFeuilles ; les autres pages du fork par insererHabillageSite. */
+export function estPageEditeur(chemin) {
+  return /^\/project\/[a-f0-9]{24}\/?$/.test(chemin) || /^\/read\/[a-z]{12}\/?$/.test(chemin)
+}
+
+/**
+ * Ajoute l'habillage TexLib aux autres pages du fork (connexion, mot de passe, erreurs, réglages) :
+ * la feuille fork.css et le script fork.js (thème et bascules), autorisé par le nonce du fork.
+ * Le script est placé en tête pour poser le thème avant l'affichage.
+ */
+export function insererHabillageSite(html, version = '1', source = '') {
+  if (typeof html !== 'string' || !html.includes('</head>') || html.includes('/texlib/static/fork.css')) return html
+  const nonce = (html.match(/<script[^>]*\snonce="([\w+/=-]+)"/) || [])[1]
+  const script = nonce ? `<script nonce="${nonce}" src="/texlib/static/fork.js?v=${version}"></script>` : ''
+  // Adresse de notre code source, pour le pied de page (réécrit par fork.js)
+  const meta = /^https:\/\//.test(source) ? `<meta name="texlib-source" content="${echapper(source)}">` : ''
+  return html.replace('</head>', meta + `<link rel="stylesheet" href="/texlib/static/fork.css?v=${version}">` + script + '</head>')
 }

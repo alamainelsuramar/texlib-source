@@ -1,7 +1,7 @@
 // Tests des règles des pages. Lancer : node --test module/texlib/test/unit/PageRules.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { invitationsEnAttente, filtrerDon, lienDon, insererFeuilles, politiqueSecurite, filtrerGaranties, garantiesAffichees, lireConfigPages, remplir, validerInscription } from '../../app/src/PageRules.mjs'
+import { invitationsEnAttente, filtrerDon, lienDon, insererFeuilles, insererHabillageSite, estPageEditeur, politiqueSecurite, filtrerGaranties, garantiesAffichees, lireConfigPages, remplir, validerInscription } from '../../app/src/PageRules.mjs'
 
 const ACCUEIL = ['cloisonnement', 'prives', 'https', 'source', 'sauvegardes', 'donnees']
   .map(k => `<div class="garantie" data-garantie="${k}"><h3>${k}</h3><p>x {{sauvegarde_frequence}}</p></div>`).join('') +
@@ -94,4 +94,22 @@ test('tableau : invitations en attente, lien vers la page d\'acceptation du fork
   ]
   assert.deepEqual(invitationsEnAttente(n), [{ projet: 'Thèse', de: 'alice', lien: '/project/6b1d58e66a2baf8b7b447483/invite/token/b3127fab8545ee3eaeb67146816869c7140e8c635e89712f' }])
   assert.deepEqual(invitationsEnAttente(undefined), [])
+})
+
+test('pages du fork : feuille et script TexLib ajoutés une seule fois, script avec le nonce du fork', () => {
+  const html = '<html><head><script nonce="Xy9=">x</script></head><body></body></html>'
+  const r = insererHabillageSite(html)
+  assert.match(r, /<link rel="stylesheet" href="\/texlib\/static\/fork\.css\?v=1"><script nonce="Xy9=" src="\/texlib\/static\/fork\.js\?v=1"><\/script><\/head>/)
+  assert.equal(insererHabillageSite(r), r)
+  assert.doesNotMatch(insererHabillageSite('<head></head>'), /fork\.js/)
+  assert.equal(insererHabillageSite('{"ok":1}'), '{"ok":1}')
+  assert.match(insererHabillageSite('<head></head>', '1', 'https://exemple.test/src"x'), /<meta name="texlib-source" content="https:\/\/exemple\.test\/src&quot;x">/)
+  assert.doesNotMatch(insererHabillageSite('<head></head>', '1', 'javascript:alert(1)'), /texlib-source/)
+})
+
+test('pages du fork : seules l\'éditeur et la lecture par lien prennent les feuilles de l\'éditeur', () => {
+  assert.ok(estPageEditeur('/project/0123456789abcdef01234567'))
+  assert.ok(estPageEditeur('/read/abcdefghijkl'))
+  for (const p of ['/logout', '/login', '/user/settings', '/project', '/user/password/set', '/introuvable']) assert.ok(!estPageEditeur(p), p)
+  assert.match(insererFeuilles('<head></head>', false), /fork\.css/)
 })
