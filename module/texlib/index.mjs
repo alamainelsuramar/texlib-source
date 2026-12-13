@@ -43,12 +43,14 @@ if (config.actif) {
 
   const { default: pages } = await import('./app/src/PageRouter.mjs')
   const { default: imports } = await import('./app/src/ImportRouter.mjs')
+  const { default: stats } = await import('./app/src/StatsRouter.mjs')
   TexlibModule = {
     name: 'texlib',
     router: {
       apply(webRouter, privateApiRouter, publicApiRouter) {
         router.apply(webRouter, privateApiRouter, publicApiRouter)
         imports.apply(webRouter)
+        stats.apply(webRouter)
         pages.apply(webRouter, privateApiRouter, publicApiRouter)
       },
     },

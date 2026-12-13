@@ -164,7 +164,7 @@ Hors périmètre : conversion fidèle à la mise en page (positions exactes, pol
 Décisions restantes après la réalisation du 12/12 :
 - **Mise en production** de l'import (procédure prête, `docs/MISE-EN-LIGNE.md`) : action du responsable.
 - **Plafonds : confirmés le 13/12/2026.** Valeurs lues dans `variables.env` en production : visiteur 10 Mo et 5 conversions par heure, compte 25 Mo et 20 par heure (import et export confondus), 30 nouvelles sessions sans compte par heure et par adresse.
-- **PDF structuré (P2) : en attente.** Docling demande environ 1,5 Go de mémoire et 45 s par document ; le VPS actuel (2 cœurs, 3,7 Go, 2 Go disponibles le 13/12) ne suffit pas. Achat d'un serveur plus grand : décision du propriétaire.
+- **PDF structuré (P2) : écarté le 13/12 (décision du propriétaire : serveur actuel gardé).** Docling demande environ 1,5 Go de mémoire et 45 s par document ; le VPS actuel (2 cœurs, 3,7 Go, 2 Go disponibles le 13/12) ne suffit pas. Achat d'un serveur plus grand : décision du propriétaire.
 
 Décisions initiales (étude du matin) :
 
