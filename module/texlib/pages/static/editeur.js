@@ -81,4 +81,33 @@
     if (e.code === 'KeyN') { e.preventDefault(); basculerTheme(); }
     else if (e.code === 'KeyL') { e.preventDefault(); basculerLangue(); }
   }, true);
+
+  // Première ouverture juste après un import : l'éditeur ouvre parfois le projet sans fichier
+  // (« Aucun fichier sélectionné ») et ne lance alors pas la compilation automatique.
+  // Filet : on ouvre le fichier principal, puis on compile une fois si aucun PDF n'est apparu.
+  if (/^\/project\/[0-9a-f]{24}\/?$/.test(location.pathname)) {
+    var debut = Date.now(), compileLancee = false, fichierOuvert = false;
+    var sansFichier = function () {
+      var t = document.body ? document.body.innerText : '';
+      return t.indexOf('Aucun fichier sélectionné') >= 0 || t.indexOf('no file is selected') >= 0;
+    };
+    var principal = function () {
+      var items = document.querySelectorAll('[role="treeitem"]');
+      for (var i = 0; i < items.length; i++) if (items[i].getAttribute('aria-label') === 'main.tex') return items[i];
+      for (var j = 0; j < items.length; j++) if (/\.tex$/.test(items[j].getAttribute('aria-label') || '')) return items[j];
+      return null;
+    };
+    var veille = setInterval(function () {
+      var ecoule = Date.now() - debut;
+      if (!fichierOuvert && ecoule > 4000 && sansFichier()) {
+        var p = principal();
+        if (p) { fichierOuvert = true; (p.querySelector('.item-name-button, button, span') || p).click(); p.click(); }
+      }
+      var pdf = document.querySelector('.pdfViewer .page, .logs-pane-content .log-entry, .log-entry');
+      var bouton = document.querySelector('button.compile-button');
+      var enCours = bouton && (bouton.disabled || /Compilation|Compiling/.test(bouton.textContent));
+      if (!compileLancee && ecoule > 12000 && !pdf && bouton && !enCours) { compileLancee = true; bouton.click(); }
+      if (ecoule > 40000 || (pdf && !sansFichier())) clearInterval(veille);
+    }, 1000);
+  }
 })();
