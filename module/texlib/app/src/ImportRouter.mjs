@@ -69,6 +69,20 @@ async function avantEnvoi(req, res, next) {
   } catch (err) { next(err) }
 }
 
+// Dernier import réussi par utilisateur (10 min) : si la réponse se perd côté navigateur
+// (connexion coupée, extension), l'interface le retrouve au lieu d'afficher un échec.
+const derniers = new Map()
+const GARDE_MS = 10 * 60 * 1000
+function retenir(userId, corps) {
+  const maintenant = Date.now()
+  for (const [k, v] of derniers) if (maintenant - v.t > GARDE_MS) derniers.delete(k)
+  derniers.set(String(userId), { t: maintenant, corps })
+}
+export function dernierImport(userId, depuis) {
+  const d = derniers.get(String(userId))
+  return d && Date.now() - d.t <= GARDE_MS && d.t >= Number(depuis || 0) ? d.corps : null
+}
+
 async function importer(req, res) {
   const { userId, maxMo } = req.texlibImport
   const fichier = req.file
@@ -79,7 +93,9 @@ async function importer(req, res) {
     if (!format) return res.status(422).json({ success: false, erreur: 'format' })
     const modele = modeleCible(format, String(req.body?.modele || ''))
     const r = await ImportManager.importer({ userId, chemin: fichier.path, nomFichier: fichier.originalname, format, modele })
-    res.json({ success: true, project_id: r.projectId, format, modele, rapport: r.rapport })
+    const corps = { success: true, project_id: r.projectId, format, modele, rapport: r.rapport }
+    retenir(userId, corps)
+    res.json(corps)
   } catch (err) {
     if (err instanceof ErreurImport) {
       logger.info({ userId, code: err.code, err: err.cause }, 'texlib: import refusé')
@@ -109,6 +125,20 @@ export default {
       }), next)
     })
     if (!config.actif) return
+    // Diagnostic : le navigateur signale un import qu'il n'a pas pu afficher (texte court, journalisé).
+    webRouter.post('/texlib/api/import/trace', (req, res) => {
+      const userId = SessionManager.getLoggedInUserId(req.session)
+      if (!userId) return res.status(204).end()
+      let corps = ''
+      req.setEncoding('utf8')
+      req.on('data', c => { if (corps.length < 2000) corps += c })
+      req.on('end', () => { logger.warn({ userId, ua: String(req.headers['user-agent'] || '').slice(0, 120), trace: corps.slice(0, 2000) }, 'texlib: import non affiché'); res.status(204).end() })
+    })
+    webRouter.get('/texlib/api/import/dernier', (req, res) => {
+      const userId = SessionManager.getLoggedInUserId(req.session)
+      const d = userId && dernierImport(userId, req.query?.depuis)
+      res.json(d || { success: false })
+    })
     webRouter.use(plafondExport)
     webRouter.post(
       '/project/new/importer',

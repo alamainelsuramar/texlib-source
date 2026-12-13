@@ -128,20 +128,31 @@
       if (info.maxMo && f.size > info.maxMo * 1048576) { etat.classList.add('erreur'); etat.textContent = 'Fichier trop volumineux (' + info.maxMo + ' Mo au plus).'; return; }
       var fd = new FormData(); fd.append('modele', form.elements.modele.value); fd.append('qqfile', f);
       go.disabled = true; etat.textContent = tr('Conversion en cours…');
-      envoyer('/project/new/importer', 'POST', fd).then(function (r) {
+      var debut = Date.now() - 5000;
+      // Réponse perdue ou illisible : on demande au serveur si l'import a abouti.
+      var retrouver = function (r) {
+        if ((r && r.success) || (r && r.erreur) || (r && r._code && r._code !== 200 && r._code < 500)) return Promise.resolve(r || {});
+        return envoyer('/texlib/api/import/dernier?depuis=' + debut, 'GET').then(function (d) { return d.success ? d : (r || {}); }, function () { return r || {}; });
+      };
+      var tracer = function (quoi, x) {
+        try { navigator.sendBeacon('/texlib/api/import/trace', new Blob([JSON.stringify({ quoi: quoi, x: String(x && (x.stack || x.message) || JSON.stringify(x)).slice(0, 800) })], { type: 'text/plain' })); } catch (e) {}
+      };
+      envoyer('/project/new/importer', 'POST', fd).then(function (r) { if (!r.success) tracer('reponse', r); return retrouver(r); }, function (err) { tracer('reseau', err); return retrouver(null); }).then(function (r) {
         go.disabled = false;
         if (r.success && r.project_id) {
+          try {
           var liste = function (id, l) { document.getElementById(id).innerHTML = (l || []).map(function (x) { return '<li>' + echapper(tr(x)) + '</li>'; }).join(''); };
           liste('liste-converti', r.rapport && r.rapport.converti); liste('liste-verifier', r.rapport && r.rapport.verifier);
           document.getElementById('ouvrir-import').href = '/project/' + r.project_id;
           form.hidden = true; document.getElementById('resultat-import').hidden = false;
           document.getElementById('ouvrir-import').focus();
+          } catch (e) { tracer('affichage', e); location.href = '/project/' + r.project_id; }
           return;
         }
         etat.classList.add('erreur');
         var code = r.erreur || (r._code === 413 ? 'trop_gros' : r._code === 429 ? 'quota_imports' : 'echec');
         etat.textContent = code === 'trop_gros' && r.maxMo ? 'Fichier trop volumineux (' + r.maxMo + ' Mo au plus).' : tr(erreurs[code] || erreurs.echec);
-      }, function () { go.disabled = false; etat.classList.add('erreur'); etat.textContent = tr(erreurs.echec); });
+      }, function (err) { tracer('chaine', err); go.disabled = false; etat.classList.add('erreur'); etat.textContent = tr(erreurs.echec); });
     });
   }
 
@@ -179,7 +190,7 @@
         var suppr = p.proprietaire ? '<button type="button" class="btn btn-second" data-supprimer="' + p.id + '" aria-label="Supprimer ' + echapper(p.nom) + '">Supprimer</button>' : '';
         return '<tr><td class="col-doc"><div class="doc">' + vignette(p.nom) + '<div><a href="/project/' + p.id + '">' + echapper(p.nom) + '</a><small>' + echapper(p.detail) + '</small></div></div></td>' +
           '<td class="col-type">' + echapper(p.proprietaire ? 'Vous' : p.proprietaireNom) + '</td><td class="col-date">' + quand(p.modifie) + '</td>' + jours +
-          '<td><div class="actions-doc"><a class="btn btn-second" href="/project/' + p.id + '">Ouvrir</a>' +
+          '<td><div class="actions-doc"><a class="btn btn-second" target="_blank" rel="noopener" href="/project/' + p.id + '">Ouvrir</a>' +
           '<a class="btn btn-second" href="/Project/' + p.id + '/download/zip" aria-label="Télécharger ' + echapper(p.nom) + ' en .zip">.zip</a>' + suppr + '</div></td></tr>';
       }).join('');
       document.getElementById('vide-liste').hidden = v.length > 0;

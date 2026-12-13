@@ -212,6 +212,14 @@ export const PAQUET_IMPORT = String.raw`% texlib-import.sty : commandes utilisé
 \@ifpackageloaded{fancyvrb}{}{\RequirePackage{fancyvrb}}
 % Code dans une note de bas de page (comme le préambule de Pandoc).
 \VerbatimFootnotes
+% Coupures plus souples : moins de mots qui débordent dans les colonnes étroites.
+\setlength{\emergencystretch}{3em}
+% Image ramenée à la largeur de la colonne et à 85 % de la hauteur de page, proportions gardées.
+\newsavebox\texlib@img
+\newcommand\texlibimage[2][]{\begingroup\sbox\texlib@img{\includegraphics[#1]{#2}}%
+  \ifdim\wd\texlib@img>\linewidth\includegraphics[width=\linewidth,height=.85\textheight,keepaspectratio]{#2}%
+  \else\ifdim\ht\texlib@img>.85\textheight\includegraphics[width=\linewidth,height=.85\textheight,keepaspectratio]{#2}%
+  \else\usebox\texlib@img\fi\fi\endgroup}
 \@ifpackageloaded{multirow}{}{\RequirePackage{multirow}}
 % Notes dans les tableaux (Pandoc récent)
 \providecommand{\pandocfootnotemark}[1]{\footnotemark[#1]}
@@ -364,6 +372,11 @@ export function corrigerTex(tex, { langue = 'fr' } = {}) {
       : `Image non reprise (format ${e}, illisible par LaTeX) : convertissez-la en PNG et remplacez ce cadre.`
     return `\\fbox{\\parbox{0.8\\linewidth}{\\centering\\small ${phrase}\\\\ \\texttt{\\detokenize{${chemin}}}}}`
   })
+  // Images jamais plus larges que la colonne ni plus hautes que la page (tailles Word souvent trop grandes).
+  if (/\\usepackage(\[[^\]]*\])?\{texlib-import\}/.test(t)) {
+    const d = t.indexOf('\\begin{document}')
+    if (d >= 0) t = t.slice(0, d) + t.slice(d).replace(/\\includegraphics(?![A-Za-z])/g, '\\texlibimage')
+  }
   const parts = decouper(t)
   let vide = false
   if (parts) {

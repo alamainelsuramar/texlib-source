@@ -132,6 +132,50 @@ local function renvois(inlines, cibles)
   return out
 end
 
+-- Tableau dans un tableau : longtable ne s'imbrique pas (« Forbidden control sequence »).
+-- Le tableau intérieur devient un tabular simple, colonnes de largeur égale.
+local function tabularBrut(t)
+  local n = math.max(#t.colspecs, 1)
+  local lignes = {}
+  local function ajouter(rows)
+    for _, r in ipairs(rows or {}) do
+      local cellules = {}
+      for _, c in ipairs(r.cells) do
+        local tex = pandoc.write(pandoc.Pandoc(c.contents), 'latex'):gsub('%s+$', ''):gsub('\n\n+', '\\par ')
+        local span = c.col_span or 1
+        if span > 1 then tex = '\\multicolumn{' .. span .. '}{p{\\dimexpr(\\linewidth*' .. span .. ')/' .. n .. '-2\\tabcolsep\\relax}}{' .. tex .. '}' end
+        cellules[#cellules + 1] = tex
+      end
+      lignes[#lignes + 1] = table.concat(cellules, ' & ') .. ' \\\\'
+    end
+  end
+  ajouter(t.head and t.head.rows)
+  for _, b in ipairs(t.bodies or {}) do ajouter(b.head); ajouter(b.body) end
+  ajouter(t.foot and t.foot.rows)
+  local col = 'p{\\dimexpr\\linewidth/' .. n .. '-2\\tabcolsep\\relax}'
+  return pandoc.RawBlock('latex', '\\begin{tabular}{@{}' .. string.rep(col, n) .. '@{}}\n' .. table.concat(lignes, '\n') .. '\n\\end{tabular}')
+end
+
+local function aplatirImbriques(doc)
+  if FORMAT ~= 'latex' and FORMAT ~= 'beamer' then return doc end
+  local imbriques = 0
+  local interieur = { Table = function(t) imbriques = imbriques + 1; return tabularBrut(t) end }
+  doc = doc:walk({
+    Table = function(t)
+      for _, rows in ipairs({ t.head and t.head.rows or {}, t.foot and t.foot.rows or {} }) do
+        for _, r in ipairs(rows) do for _, c in ipairs(r.cells) do c.contents = c.contents:walk(interieur) end end
+      end
+      for _, b in ipairs(t.bodies or {}) do
+        for _, rows in ipairs({ b.head or {}, b.body or {} }) do
+          for _, r in ipairs(rows) do for _, c in ipairs(r.cells) do c.contents = c.contents:walk(interieur) end end
+        end
+      end
+      return t
+    end,
+  })
+  return doc, imbriques
+end
+
 function Pandoc(doc)
   stats.source = (doc.meta['texlib-source'] and texte(doc.meta['texlib-source'])) or stats.source
   doc.meta['texlib-source'] = nil
@@ -188,6 +232,10 @@ function Pandoc(doc)
     ::suivant::
   end
   doc.blocks = blocs
+
+  local imbriques
+  doc, imbriques = aplatirImbriques(doc)
+  if imbriques and imbriques > 0 then stats.tableaux_imbriques = imbriques end
 
   -- Figures et tableaux numérotés dans l'ordre : fig:1, tab:1.
   local cibles, nf, nt = {}, 0, 0
