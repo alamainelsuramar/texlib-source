@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="jour">
+<head>
+<meta charset="utf-8">
+<meta name="texlib-csrf" content="{{csrf}}">
+<meta name="texlib-session" content="{{session}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qui développe TexLib — TexLib</title>
+<link rel="icon" href="/texlib/static/texlib-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/texlib/static/texlib.css">
+<style>
+.equipe { padding: 64px 0 96px; }
+.equipe h1 { margin: 12px 0 20px; max-width: 22ch; }
+.equipe .chapeau { max-width: 62ch; font-size: 1.125rem; line-height: 1.65; color: var(--texte); margin: 0 0 56px; }
+.membres { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.membre { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; padding: 32px 28px; background: var(--aplat); border-top: 2px solid var(--boite); }
+.membre img { width: 148px; height: 148px; object-fit: cover; border-radius: 4px; filter: grayscale(1); display: block; }
+.membre img.haut { object-position: top; }
+.membre h2 { font-size: 1.5rem; margin: 0 0 6px; }
+.membre .role { font: 500 .8125rem var(--mono); letter-spacing: .04em; color: var(--boite); margin: 0 0 16px; }
+.membre p { line-height: 1.65; margin: 0 0 12px; }
+.membre a.site { font-size: .9375rem; }
+.equipe .note { margin-top: 56px; max-width: 62ch; color: var(--second); font-size: .9375rem; line-height: 1.6; border-left: 2px solid var(--filet); padding-left: 20px; }
+@media (max-width: 900px) { .membres { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .membre { padding: 24px 20px; } .membre img { width: 120px; height: 120px; } }
+</style>
+</head>
+<body>
+<header class="entete">
+  <div class="cadre">
+    <a class="marque" href="/accueil" aria-label="TexLib, accueil"><svg aria-hidden="true"><use href="#symbole"/></svg><span class="mot" aria-hidden="true">T<span class="e">e</span>xLib</span></a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="/modeles">Modèles</a>
+      <a href="/tableau">Mes documents</a>
+      <a href="/inscription#connexion">Se connecter</a>
+    </nav>
+  </div>
+</header>
+
+<main class="cadre">
+  <article class="equipe apparait">
+    <p class="surtitre">Qui développe TexLib</p>
+    <h1>Deux chercheurs, un outil ouvert</h1>
+    <p class="chapeau">TexLib est conçu et entretenu par deux enseignants-chercheurs qui rédigent, relisent et font rédiger des documents scientifiques au quotidien. Leur objectif : un éditeur LaTeX en ligne, libre, sans compte obligatoire, hébergé en Europe et dont le code est public.</p>
+    <div class="membres">
+      <section class="membre">
+        <img src="/texlib/static/equipe/mouhamadou-amar.jpg" alt="Portrait de Mouhamadou Amar" width="148" height="148" loading="lazy">
+        <div>
+          <h2>Dr Mouhamadou Amar</h2>
+          <p class="role">Conception et développement — matériaux durables et génie civil</p>
+          <p>Concepteur et développeur de la plateforme, à la croisée de la science des matériaux, du génie civil et du logiciel scientifique. Fondateur du portail XAMLAB.</p>
+          <a class="site" href="https://mouhamadouamar.com/" target="_blank" rel="noopener">mouhamadouamar.com</a>
+        </div>
+      </section>
+      <section class="membre">
+        <img class="haut" src="/texlib/static/equipe/andre-akue-asseko.jpg" alt="Portrait d'André Château Akué Asseko" width="148" height="148" loading="lazy">
+        <div>
+          <h2>Dr André Château Akué Asseko</h2>
+          <p class="role">Enseignant-chercheur HDR — procédés polymères et IA</p>
+          <p>Expert des procédés de la plasturgie et de l'ingénierie de formation numérique, praticien de l'IA : il l'intègre à la recherche et à l'enseignement en préservant la dimension humaine, le transfert et la professionnalisation.</p>
+          <a class="site" href="https://akueasseko.com/" target="_blank" rel="noopener">akueasseko.com</a>
+        </div>
+      </section>
+    </div>
+    <p class="note">TexLib repose sur le travail des auteurs d'Overleaf Community Edition et de sa version étendue, publiés sous licence AGPL v3. Une question, une remarque : <a href="/contact">écrivez-nous</a>.</p>
+  </article>
+</main>
+
+<!--don-->
+<aside class="don-bandeau" aria-label="Soutenir TexLib">
+  <div class="cadre">
+    <svg class="don-icone" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V15"/><path d="M16 17c0-5 3.5-8 9-8 0 5.5-3.5 8-9 8z"/><path d="M16 21c0-4-3-6.5-7.5-6.5 0 4.5 3 6.5 7.5 6.5z"/><path d="M9 29h14"/></svg>
+    <p><strong>Un projet autoporté.</strong> TexLib est gratuit et sans publicité ; votre soutien permettra de le pérenniser.</p>
+    <a class="btn btn-second" href="{{don}}" target="_blank" rel="noopener">Faire un don</a>
+  </div>
+</aside>
+<!--/don-->
+<footer class="pied">
+  <div class="cadre">
+    <div><p>TexLib est un outil libre, fondé sur Overleaf Community Edition et sa version étendue (licence AGPL v3) ; projet indépendant d'Overleaf.</p></div>
+    <ul><li><a href="/conditions">Conditions d'utilisation</a></li><li><a href="/donnees">Données personnelles</a></li><li><a href="/equipe">L'équipe</a></li><li><a href="{{source}}">Code source</a></li></ul>
+  </div>
+</footer>
+<script src="/texlib/static/texlib-langue.js"></script>
+<script src="/texlib/static/texlib.js"></script>
+<script src="/texlib/static/texlib-app.js"></script>
+</body>
+</html>

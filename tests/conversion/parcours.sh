@@ -64,7 +64,7 @@ UB=$(moi "$(champ project_id)")
 ok "$(importer "$B" "$DOCS/scan.pdf")" 422 "PDF scanné : refusé"
 ok "$(champ erreur)" pdf_sans_texte "PDF scanné : erreur explicite"
 ok "$(importer "$B" "$DOCS/note.rtf" tel-quel)" 200 "RTF : importé tel quel"
-ok "$(docs "$(champ project_id)")" "CONVERSION.md,main.tex" "tel quel : pas de paquet d'import"
+ok "$(docs "$(champ project_id)")" "CONVERSION.md,main.tex,texlib-import.sty" "tel quel : préambule de Pandoc gardé, seul le paquet d'appoint est ajouté"
 ok "$(importer "$B" "$DOCS/note.md")" 200 "Markdown : importé"
 head -c $((11 * 1024 * 1024)) /dev/zero > "$TMP/gros.pdf"
 ok "$(importer "$B" "$TMP/gros.pdf")" 413 "visiteur : fichier de 11 Mo refusé"

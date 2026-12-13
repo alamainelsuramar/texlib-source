@@ -13,7 +13,7 @@ import DocumentConversionManager from '../../../../app/src/Features/Uploads/Docu
 import ArchiveManager from '../../../../app/src/Features/Uploads/ArchiveManager.mjs'
 import ProjectUploadManager from '../../../../app/src/Features/Uploads/ProjectUploadManager.mjs'
 import ProjectOptionsHandler from '../../../../app/src/Features/Project/ProjectOptionsHandler.mjs'
-import { appliquerModele, BIB_VIDE, codeErreur, corrigerTex, nomProjet, PAQUET_IMPORT, rapport, typeFork } from './ImportRules.mjs'
+import { appliquerModele, BIB_VIDE, codeErreur, corrigerTex, lireCommande, nomDepuisTitre, nomProjet, PAQUET_IMPORT, rapport, typeFork } from './ImportRules.mjs'
 
 const ICI = Path.dirname(fileURLToPath(import.meta.url))
 const DOSSIER_MODELES = process.env.TEXLIB_TEMPLATES_DIR || Path.resolve(ICI, '../../templates')
@@ -76,7 +76,9 @@ export async function importer({ userId, chemin, nomFichier, format, modele }) {
     await fsp.writeFile(Path.join(travail, 'CONVERSION.md'), r.markdown)
 
     await zipper(travail, zip2)
-    const projet = await ProjectUploadManager.promises.createProjectFromZipArchive(userId, nomProjet(nomFichier), zip2)
+    // Nom choisi ici (titre nettoyé ou nom du fichier) : le fork prendrait le \title brut, qui peut contenir « \ ».
+    const nom = nomDepuisTitre(lireCommande(corrige.tex, 'title'), nomFichier)
+    const projet = await ProjectUploadManager.promises.createProjectFromZipArchiveWithName(userId, nom, zip2)
     await ProjectOptionsHandler.promises.setCompiler(projet._id, 'lualatex')
     logger.info({ userId, projectId: projet._id, format, modele }, 'texlib: document importé')
     return { projectId: projet._id, rapport: { converti: r.converti, verifier: r.verifier, langue: r.langue } }

@@ -38,6 +38,8 @@ export default {
     webRouter.get('/modeles', attendre(PageController.modeles))
     webRouter.get('/inscription', attendre(PageController.inscription))
     webRouter.get('/tableau', attendre(PageController.tableau))
+    webRouter.get('/equipe', attendre(PageController.equipe))
+    AuthenticationController.addEndpointToLoginWhitelist('/equipe')
     for (const p of ['/conditions', '/donnees', '/contact']) {
       webRouter.get(p, attendre(PageController.legal))
       AuthenticationController.addEndpointToLoginWhitelist(p)

@@ -101,8 +101,32 @@ export function refusExport(parHeure, langue, responseFormat) {
   return { statut: 422, corps: { error } }
 }
 
+/**
+ * Nom du projet : le titre du document sans ses commandes LaTeX, sinon le nom du fichier.
+ * Le fork refuse « / » et « \ » dans un nom de projet : jamais de commande brute ici.
+ */
+export function nomDepuisTitre(titre, nomFichier) {
+  const t = String(titre || '')
+    .replace(/\\\\/g, ' ')
+    .replace(/\\(?:[A-Za-z]+\*?|.)/g, ' ')
+    .replace(/[{}$^_~]/g, '')
+    .replace(/[\\/]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return t ? t.slice(0, 120).trim() : nomProjet(nomFichier)
+}
+
+/** Nom de fichier reçu en latin1 alors qu'il est en UTF-8 (« Ã\u0089tude ») : on le redécode. */
+export function redecoder(nom) {
+  const s = String(nom || '')
+  if (!/[\u0080-\u00FF]/.test(s) || /[^\u0000-\u00FF]/.test(s)) return s
+  const u = Buffer.from(s, 'latin1').toString('utf8')
+  return u.includes('\uFFFD') ? s : u
+}
+
 export function nomProjet(nomFichier) {
-  const base = String(nomFichier || '').replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '').trim()
+  nomFichier = redecoder(nomFichier)
+  const base = String(nomFichier || '').replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '').replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200D\u2060\uFEFF]/g, '').trim()
   return (base || 'Document importé').slice(0, 120)
 }
 
@@ -188,6 +212,10 @@ export const PAQUET_IMPORT = String.raw`% texlib-import.sty : commandes utilisé
 \@ifpackageloaded{fancyvrb}{}{\RequirePackage{fancyvrb}}
 % Code dans une note de bas de page (comme le préambule de Pandoc).
 \VerbatimFootnotes
+\@ifpackageloaded{multirow}{}{\RequirePackage{multirow}}
+% Notes dans les tableaux (Pandoc récent)
+\providecommand{\pandocfootnotemark}[1]{\footnotemark[#1]}
+\providecommand{\pandocfootnotetext}[2]{\footnotetext[#1]{#2}}
 \@ifundefined{Shaded}{\newenvironment{Shaded}{}{}}{}
 \@ifundefined{Highlighting}{\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}}{}
 \providecommand{\VerbBar}{|}

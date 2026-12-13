@@ -30,6 +30,21 @@
     'TexLib, fondé sur Overleaf Community Edition (AGPL v3) ; projet indépendant d\'Overleaf.':
       'TexLib, based on Overleaf Community Edition (AGPL v3); a project independent of Overleaf.',
 
+    // Page « Qui développe TexLib »
+    'L\'équipe': 'The team', 'Qui développe TexLib': 'Who builds TexLib', 'Qui développe TexLib — TexLib': 'Who builds TexLib — TexLib',
+    'Deux chercheurs, un outil ouvert': 'Two researchers, one open tool',
+    'TexLib est conçu et entretenu par deux enseignants-chercheurs qui rédigent, relisent et font rédiger des documents scientifiques au quotidien. Leur objectif : un éditeur LaTeX en ligne, libre, sans compte obligatoire, hébergé en Europe et dont le code est public.':
+      'TexLib is designed and maintained by two academics who write, review and supervise scientific documents every day. Their goal: an online LaTeX editor that is free, needs no account, is hosted in Europe and has public source code.',
+    'Portrait de Mouhamadou Amar': 'Portrait of Mouhamadou Amar', 'Portrait d\'André Château Akué Asseko': 'Portrait of André Château Akué Asseko',
+    'Conception et développement — matériaux durables et génie civil': 'Design and development — sustainable materials and civil engineering',
+    'Concepteur et développeur de la plateforme, à la croisée de la science des matériaux, du génie civil et du logiciel scientifique. Fondateur du portail XAMLAB.':
+      'Designer and developer of the platform, at the crossroads of materials science, civil engineering and scientific software. Founder of the XAMLAB portal.',
+    'Enseignant-chercheur HDR — procédés polymères et IA': 'HDR Associate Professor — polymer processing and AI',
+    'Expert des procédés de la plasturgie et de l\'ingénierie de formation numérique, praticien de l\'IA : il l\'intègre à la recherche et à l\'enseignement en préservant la dimension humaine, le transfert et la professionnalisation.':
+      'Expert in polymer processing and digital learning design, AI practitioner: he brings AI into research and teaching while preserving the human dimension, knowledge transfer and professional training.',
+    'TexLib repose sur le travail des auteurs d\'Overleaf Community Edition et de sa version étendue, publiés sous licence AGPL v3. Une question, une remarque :':
+      'TexLib builds on the work of the authors of Overleaf Community Edition and its extended version, released under the AGPL v3 licence. A question or a comment:',
+    'écrivez-nous': 'write to us',
     // Titres d'onglet
     'TexLib — éditeur LaTeX en ligne, libre et sans compte': 'TexLib — free online LaTeX editor, no account needed',
     'Choisir un modèle — TexLib': 'Choose a template — TexLib', 'Créer un compte — TexLib': 'Create an account — TexLib',

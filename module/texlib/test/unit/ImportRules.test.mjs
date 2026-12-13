@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import Path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  appliquerModele, codeErreur, corrigerTex, detecterFormat, lireCommande, lireConfigImport, modeleCible, nomProjet,
+  appliquerModele, codeErreur, corrigerTex, nomDepuisTitre, detecterFormat, lireCommande, lireConfigImport, modeleCible, nomProjet,
   rapport, remonterTitres, retirerCommande, refusExport,
   routeExportConversion, routeImportFork, typeFork, verifierConversions,
 } from '../../app/src/ImportRules.mjs'
@@ -223,4 +223,19 @@ test("export au-delà du plafond : message lisible pour l'éditeur (422), 429 si
   assert.match(refusExport(5, null, 'json').corps.error, /^Limite atteinte/)
   assert.deepEqual(refusExport(5, 'fr', undefined), { statut: 429, corps: { erreur: 'quota_imports', parHeure: 5 } })
   assert.equal(refusExport(5, 'fr', 'stream').statut, 429)
+})
+
+test('nom du projet : titre sans commandes LaTeX, jamais de « \\ » ni de « / »', () => {
+  assert.equal(nomDepuisTitre('\\textbf{Étude} de valorisation\\\\ des sédiments', 'x.docx'), 'Étude de valorisation des sédiments')
+  assert.equal(nomDepuisTitre('A/B \\emph{test}', 'x.docx'), 'A-B test')
+  assert.equal(nomDepuisTitre('', '[Relecture] Étude-rev.docx'), '[Relecture] Étude-rev')
+  assert.equal(nomDepuisTitre('\\protect\\hypertarget{a}{}', 'rapport.docx'), 'a')
+  for (const t of ['\\\\', 'a\\b', '\\section{x}/y']) assert.doesNotMatch(nomDepuisTitre(t, 'f.docx'), /[\\/]/)
+})
+
+test('nom du fichier mal décodé (latin1) : redécodé, jamais de caractère de contrôle', () => {
+  const brut = Buffer.from('[Relecture] Étude des sédiments.docx', 'utf8').toString('latin1')
+  assert.equal(nomDepuisTitre(null, brut), '[Relecture] Étude des sédiments')
+  assert.equal(nomDepuisTitre(null, 'Café.docx'), 'Café')
+  assert.doesNotMatch(nomDepuisTitre(null, 'a\u0089b\u200B.docx'), /[\u0000-\u001F\u007F-\u009F\u200B]/)
 })

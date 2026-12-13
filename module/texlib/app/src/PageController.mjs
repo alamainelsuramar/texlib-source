@@ -86,6 +86,11 @@ export async function tableau(req, res) {
   envoyerPage(req, res, 'tableau.html', session)
 }
 
+/** Page « Qui développe TexLib ». */
+export async function equipe(req, res) {
+  envoyerPage(req, res, 'equipe.html', (await etatSession(req)).session)
+}
+
 const TITRES_LEGAUX = { conditions: "Conditions d'utilisation", donnees: 'Données personnelles', contact: 'Contact' }
 
 /** Textes légaux : affichés seulement une fois publiés (fichier déposé par l'humain). */
@@ -196,4 +201,4 @@ export async function lienEcritureVisiteur(req, res) {
   envoyerPage(req, res, 'legal.html', (await etatSession(req)).session, { titre: 'Rejoindre ce document', contenu })
 }
 
-export default { lienEcritureVisiteur, accueil, pageAccueil, modeles, inscription, tableau, legal, apiProjets, inscrire, nouveauDocument }
+export default { lienEcritureVisiteur, accueil, pageAccueil, modeles, inscription, tableau, equipe, legal, apiProjets, inscrire, nouveauDocument }
