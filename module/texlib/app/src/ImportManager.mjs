@@ -78,7 +78,8 @@ export async function importer({ userId, chemin, nomFichier, format, modele }) {
     await zipper(travail, zip2)
     // Nom choisi ici (titre nettoyé ou nom du fichier) : le fork prendrait le \title brut, qui peut contenir « \ ».
     const nom = nomDepuisTitre(lireCommande(corrige.tex, 'title'), nomFichier)
-    const projet = await ProjectUploadManager.promises.createProjectFromZipArchiveWithName(userId, nom, zip2)
+    // Cette fonction du fork rend { project, fileEntries, docEntries }, pas le projet lui-même.
+    const { project: projet } = await ProjectUploadManager.promises.createProjectFromZipArchiveWithName(userId, nom, zip2)
     await ProjectOptionsHandler.promises.setCompiler(projet._id, 'lualatex')
     logger.info({ userId, projectId: projet._id, format, modele }, 'texlib: document importé')
     return { projectId: projet._id, rapport: { converti: r.converti, verifier: r.verifier, langue: r.langue } }

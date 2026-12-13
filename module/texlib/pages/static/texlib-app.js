@@ -132,7 +132,16 @@
       // Réponse perdue ou illisible : on demande au serveur si l'import a abouti.
       var retrouver = function (r) {
         if ((r && r.success) || (r && r.erreur) || (r && r._code && r._code !== 200 && r._code < 500)) return Promise.resolve(r || {});
-        return envoyer('/texlib/api/import/dernier?depuis=' + debut, 'GET').then(function (d) { return d.success ? d : (r || {}); }, function () { return r || {}; });
+        // Le serveur peut encore convertir : on l'interroge toutes les 3 s pendant 3 min.
+        var essais = 60;
+        var interroger = function () {
+          return envoyer('/texlib/api/import/dernier?depuis=' + debut, 'GET').then(function (d) { return d; }, function () { return {}; }).then(function (d) {
+            if (d.success) return d;
+            if (--essais <= 0) return r || {};
+            return new Promise(function (ok) { setTimeout(ok, 3000); }).then(interroger);
+          });
+        };
+        return interroger();
       };
       var tracer = function (quoi, x) {
         try { navigator.sendBeacon('/texlib/api/import/trace', new Blob([JSON.stringify({ quoi: quoi, x: String(x && (x.stack || x.message) || JSON.stringify(x)).slice(0, 800) })], { type: 'text/plain' })); } catch (e) {}
