@@ -36,9 +36,10 @@
     'TexLib est conçu et entretenu par deux enseignants-chercheurs qui rédigent, relisent et font rédiger des documents scientifiques au quotidien. Leur objectif : un éditeur LaTeX en ligne, libre, sans compte obligatoire, hébergé en Europe et dont le code est public.':
       'TexLib is designed and maintained by two academics who write, review and supervise scientific documents every day. Their goal: an online LaTeX editor that is free, needs no account, is hosted in Europe and has public source code.',
     'Portrait de Mouhamadou Amar': 'Portrait of Mouhamadou Amar', 'Portrait d\'André Château Akué Asseko': 'Portrait of André Château Akué Asseko',
-    'Conception et développement — matériaux durables et génie civil': 'Design and development — sustainable materials and civil engineering',
-    'Concepteur et développeur de la plateforme, à la croisée de la science des matériaux, du génie civil et du logiciel scientifique. Fondateur du portail XAMLAB.':
-      'Designer and developer of the platform, at the crossroads of materials science, civil engineering and scientific software. Founder of the XAMLAB portal.',
+    'Enseignant-chercheur HDR — expert des matériaux durables et du génie civil': 'HDR Associate Professor — expert in sustainable materials and civil engineering',
+    'Concepteur et développeur des plateformes techniques et scientifiques, à la croisée de la science des matériaux, du génie civil et du logiciel scientifique. Fondateur du':
+      'Designer and developer of technical and scientific platforms, at the crossroads of materials science, civil engineering and scientific software. Founder of the',
+    'portail XAMLAB': 'XAMLAB portal',
     'Enseignant-chercheur HDR — procédés polymères et IA': 'HDR Associate Professor — polymer processing and AI',
     'Expert des procédés de la plasturgie et de l\'ingénierie de formation numérique, praticien de l\'IA : il l\'intègre à la recherche et à l\'enseignement en préservant la dimension humaine, le transfert et la professionnalisation.':
       'Expert in polymer processing and digital learning design, AI practitioner: he brings AI into research and teaching while preserving the human dimension, knowledge transfer and professional training.',

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TexLib — éditeur LaTeX en ligne, libre et sans compte</title>
 <link rel="icon" href="/texlib/static/texlib-favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/texlib/static/texlib.css">
+<link rel="stylesheet" href="/texlib/static/texlib.css?v=20261213b">
 <style>
 /* Titre composé */
 .hero { padding-top: 56px; }
@@ -17,8 +17,9 @@
 .source-titre .code .cmd { color: var(--boite); }
 .source-titre input { flex: 1; min-width: 0; height: 46px; padding: 0 8px; border: 0; border-bottom: 1.5px solid var(--titre); border-radius: 0; background: var(--aplat); font: inherit; color: var(--titre); }
 .source-titre input:focus { outline: 2px solid var(--boite); outline-offset: 2px; }
-.source-titre label.bascule { display: flex; align-items: center; gap: 10px; min-height: 46px; font-size: .9375rem; cursor: pointer; }
-.source-titre input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--boite); }
+.source-titre label.option-trace { display: flex; align-items: center; gap: 8px; min-height: 46px; font: 400 .875rem var(--sans); color: var(--second); cursor: pointer; }
+.source-titre label.option-trace:hover { color: var(--titre); }
+.source-titre input[type=checkbox] { width: 15px; height: 15px; margin: 0; accent-color: var(--titre); }
 .titre-compose { display: flex; flex-wrap: wrap; row-gap: .12em; margin: 0 0 0 -.3em; font: 400 clamp(2.6rem, 6.4vw, 5.5rem)/1.14 var(--serif); letter-spacing: -.01em; color: var(--titre); min-height: 1.2em; }
 .titre-compose .mt { display: inline-flex; align-items: flex-end; }
 .titre-compose .gl { width: .3em; height: .36em; margin-bottom: .3em; background: var(--colle); transition: background .3s; }
@@ -140,6 +141,7 @@
     <a class="marque" href="/accueil" aria-label="TexLib, accueil"><svg aria-hidden="true"><use href="#symbole"/></svg><span class="mot" aria-hidden="true">T<span class="e">e</span>xLib</span></a>
     <nav class="nav" aria-label="Navigation principale">
       <a class="secondaire" href="/modeles">Modèles</a>
+      <a class="secondaire" href="/equipe">L'équipe</a>
       <a class="secondaire" href="#garanties">Garanties</a>
       <a class="secondaire" href="{{source}}">Code source</a>
       <a href="/inscription#connexion">Se connecter</a>
@@ -152,7 +154,7 @@
     <div class="source-titre">
       <label class="etiquette" for="source">Modifiez le source : le titre se recompose.</label>
       <div class="code"><span class="cmd">\title</span><span>{</span><input id="source" type="text" maxlength="80" value="LaTeX, librement" autocomplete="off" spellcheck="false"><span>}</span></div>
-      <label class="bascule"><input type="checkbox" id="trace" checked> Montrer les boîtes et la colle</label>
+      <label class="option-trace"><input type="checkbox" id="trace" checked> Montrer les boîtes et la colle</label>
     </div>
     <h1 class="titre-compose" id="titre" aria-live="polite" data-sans-traduction>LaTeX, librement</h1>
     <p class="discret" style="margin:14px 0 0">TeX compose chaque page en alignant des boîtes, séparées par une colle élastique.</p>
@@ -313,7 +315,7 @@
   </div>
 </footer>
 
-<script src="/texlib/static/texlib-langue.js?v=20261213"></script>
+<script src="/texlib/static/texlib-langue.js?v=20261213b"></script>
 <script src="/texlib/static/texlib.js"></script>
 <script src="/texlib/static/texlib-app.js?v=20261213c"></script>
 <script>

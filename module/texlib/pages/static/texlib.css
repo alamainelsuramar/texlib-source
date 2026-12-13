@@ -94,14 +94,14 @@ h3 { font: 700 1.25rem/1.3 var(--serif); }
 .affichage .groupe { display: flex; }
 /* Bascules jour / nuit et langue, dans l'en-tête */
 .bascules { display: flex; align-items: center; }
-.bascule { min-width: 48px; height: 36px; padding: 0 12px; border: 1px solid var(--filet); background: var(--fond); color: var(--titre); font: 600 .8125rem/1 var(--sans); letter-spacing: .04em; cursor: pointer; margin-left: -1px; transition: border-color .15s, background .15s; }
-.bascule:first-child { margin-left: 0; border-radius: 2px 0 0 2px; }
-.bascule:last-child { border-radius: 0 2px 2px 0; }
-.bascule:hover { border-color: var(--titre); position: relative; }
-.bascules { gap: 10px; }
-.bascules .paire { display: flex; }
-.bascule[aria-pressed="true"], .outil[aria-pressed="true"] { background: var(--titre); border-color: var(--titre); color: var(--fond); position: relative; cursor: default; }
-.bascule[aria-pressed="true"]:hover, .outil[aria-pressed="true"]:hover { border-color: var(--titre); }
+.bascule { min-width: 0; height: 32px; padding: 0 6px; border: 0; background: none; color: var(--second); font: 500 .75rem/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: color .15s, box-shadow .15s; }
+.bascule:hover { color: var(--titre); }
+.bascules { gap: 0; }
+.bascules .paire { display: flex; align-items: center; }
+.bascules .paire + .paire { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--filet); }
+.bascule[aria-pressed="true"] { color: var(--titre); box-shadow: inset 0 -1px 0 var(--titre); cursor: default; }
+.outil[aria-pressed="true"] { background: var(--titre); border-color: var(--titre); color: var(--fond); position: relative; cursor: default; }
+.outil[aria-pressed="true"]:hover { border-color: var(--titre); }
 .outil { white-space: nowrap; min-width: 44px; height: 40px; padding: 0 10px; border: 1px solid var(--filet); background: var(--fond); color: var(--texte); font: 500 .8125rem var(--sans); cursor: pointer; margin-left: -1px; }
 .outil:first-child { margin-left: 0; border-radius: 2px 0 0 2px; }
 .outil:last-child { border-radius: 0 2px 2px 0; }
@@ -119,7 +119,7 @@ h3 { font: 700 1.25rem/1.3 var(--serif); }
   .entete .cadre { gap: 8px 20px; padding-top: 8px; padding-bottom: 8px; }
   .nav { gap: 0 18px; font-size: .9375rem; }
   .marque svg { width: 42px; height: 42px; }
-  .bascule { height: 32px; min-width: 40px; padding: 0 8px; }
+  .bascule { padding: 0 5px; }
   .mot { font-size: 1.875rem; }
   .section { padding-top: 64px; }
   .section-tete { grid-template-columns: 1fr; }
