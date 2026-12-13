@@ -113,3 +113,15 @@ test('pages du fork : seules l\'éditeur et la lecture par lien prennent les feu
   for (const p of ['/logout', '/login', '/user/settings', '/project', '/user/password/set', '/introuvable']) assert.ok(!estPageEditeur(p), p)
   assert.match(insererFeuilles('<head></head>', false), /fork\.css/)
 })
+
+test('filet de l\'éditeur : seules une action connue et un projet bien formé sont journalisés', async () => {
+  const { traceFilet } = await import('../../app/src/PageRules.mjs')
+  const id = '0123456789abcdef01234567'
+  assert.deepEqual(traceFilet({ action: 'compilation', projet: id }), { action: 'compilation', projet: id })
+  assert.deepEqual(traceFilet({ action: 'fichier', projet: id, extra: 'x' }), { action: 'fichier', projet: id })
+  assert.equal(traceFilet({ action: 'autre', projet: id }), null)
+  assert.equal(traceFilet({ action: 'compilation', projet: '../etc' }), null)
+  assert.equal(traceFilet({ action: 'compilation', projet: id + '\nfaux' }), null)
+  assert.equal(traceFilet(null), null)
+  assert.equal(traceFilet('compilation'), null)
+})

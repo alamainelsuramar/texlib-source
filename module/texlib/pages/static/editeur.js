@@ -87,6 +87,15 @@
   // Filet : on ouvre le fichier principal, puis on compile une fois si aucun PDF n'est apparu.
   if (/^\/project\/[0-9a-f]{24}\/?$/.test(location.pathname)) {
     var debut = Date.now(), compileLancee = false, fichierOuvert = false;
+    var signaler = function (action) {
+      try {
+        fetch('/texlib/api/editeur/filet', {
+          method: 'POST', credentials: 'same-origin', keepalive: true,
+          headers: { 'Content-Type': 'application/json', 'X-Csrf-Token': meta('ol-csrfToken') },
+          body: JSON.stringify({ action: action, projet: location.pathname.split('/')[2] }),
+        }).catch(function () {});
+      } catch (e) {}
+    };
     var sansFichier = function () {
       var t = document.body ? document.body.innerText : '';
       return t.indexOf('Aucun fichier sélectionné') >= 0 || t.indexOf('no file is selected') >= 0;
@@ -101,12 +110,12 @@
       var ecoule = Date.now() - debut;
       if (!fichierOuvert && ecoule > 4000 && sansFichier()) {
         var p = principal();
-        if (p) { fichierOuvert = true; (p.querySelector('.item-name-button, button, span') || p).click(); p.click(); }
+        if (p) { fichierOuvert = true; (p.querySelector('.item-name-button, button, span') || p).click(); p.click(); signaler('fichier'); }
       }
       var pdf = document.querySelector('.pdfViewer .page, .logs-pane-content .log-entry, .log-entry');
       var bouton = document.querySelector('button.compile-button');
       var enCours = bouton && (bouton.disabled || /Compilation|Compiling/.test(bouton.textContent));
-      if (!compileLancee && ecoule > 12000 && !pdf && bouton && !enCours) { compileLancee = true; bouton.click(); }
+      if (!compileLancee && ecoule > 12000 && !pdf && bouton && !enCours) { compileLancee = true; bouton.click(); signaler('compilation'); }
       if (ecoule > 40000 || (pdf && !sansFichier())) clearInterval(veille);
     }, 1000);
   }

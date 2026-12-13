@@ -121,3 +121,14 @@ export function insererHabillageSite(html, version = '1', source = '') {
   const meta = /^https:\/\//.test(source) ? `<meta name="texlib-source" content="${echapper(source)}">` : ''
   return html.replace('</head>', meta + `<link rel="stylesheet" href="/texlib/static/fork.css?v=${version}">` + script + '</head>')
 }
+
+/**
+ * Trace du filet de l'éditeur (editeur.js) : n'accepte qu'une action connue et un identifiant
+ * de projet bien formé ; tout le reste est ignoré (rien de libre n'est écrit dans le journal).
+ */
+export function traceFilet(corps) {
+  if (!corps || typeof corps !== 'object') return null
+  const action = ['fichier', 'compilation'].includes(corps.action) ? corps.action : null
+  const projet = typeof corps.projet === 'string' && /^[0-9a-f]{24}$/.test(corps.projet) ? corps.projet : null
+  return action && projet ? { action, projet } : null
+}

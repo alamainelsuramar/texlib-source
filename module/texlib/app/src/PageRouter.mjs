@@ -1,13 +1,14 @@
 import { appliquerLangue } from './Langue.mjs'
 import Path from 'node:path'
 import express from 'express'
+import logger from '@overleaf/logger'
 import AuthenticationController from '../../../../app/src/Features/Authentication/AuthenticationController.mjs'
 import RateLimiterMiddleware from '../../../../app/src/Features/Security/RateLimiterMiddleware.mjs'
 import { RateLimiter } from '../../../../app/src/infrastructure/RateLimiter.mjs'
 import SessionManager from '../../../../app/src/Features/Authentication/SessionManager.mjs'
 import PageController, { DOSSIER_PAGES } from './PageController.mjs'
 import VisitorManager from './VisitorManager.mjs'
-import { estPageEditeur, insererFeuilles, insererHabillageSite, lireConfigPages } from './PageRules.mjs'
+import { estPageEditeur, insererFeuilles, insererHabillageSite, lireConfigPages, traceFilet } from './PageRules.mjs'
 
 const limiteInscription = new RateLimiter('texlib-register', { points: 10, duration: 3600 })
 
@@ -45,6 +46,13 @@ export default {
       AuthenticationController.addEndpointToLoginWhitelist(p)
     }
     webRouter.get('/texlib/api/projets', attendre(PageController.apiProjets))
+    // Diagnostic : le filet de l'éditeur (editeur.js) signale qu'il a dû ouvrir le fichier ou compiler.
+    webRouter.post('/texlib/api/editeur/filet', express.json({ limit: '1kb' }), (req, res) => {
+      const userId = SessionManager.getLoggedInUserId(req.session)
+      const t = userId && traceFilet(req.body)
+      if (t) logger.warn({ userId, projectId: t.projet, action: t.action }, 'texlib: filet de l\'éditeur déclenché')
+      res.status(204).end()
+    })
     webRouter.post(
       '/inscription',
       RateLimiterMiddleware.rateLimit(limiteInscription, { getUserId: () => null }),
