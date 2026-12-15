@@ -1,9 +1,13 @@
 // GET /texlib/stats : chiffres d'usage pour le Hub de supervision XAMLAB.
 // Protégé par TEXLIB_STATS_TOKEN (en-tête Authorization: Bearer) ; sans jeton réglé, la route répond 404.
-// Aucune adresse complète, aucun nom, aucune adresse IP : des nombres et des domaines d'adresse.
+// Contient des données personnelles : listeComptes donne l'adresse et le nom de chaque compte
+// (décision du propriétaire, 15/12/2026 ; transfert annoncé sur /donnees). Jamais d'adresse IP,
+// de mot de passe ni de contenu de document. Les visiteurs sans compte n'y figurent pas.
 import logger from '@overleaf/logger'
 import { getCollectionInternal, ObjectId } from '../../../../app/src/infrastructure/mongodb.mjs'
-import { autorise, debuts, DERNIERS_COMPTES, ficheCompte, lireJeton, PERIODES, REGEX_VISITEUR } from './StatsRules.mjs'
+import {
+  autorise, CHAMPS_COMPTE, debuts, DERNIERS_COMPTES, ficheCompte, ficheComplete, lireJeton, PERIODES, REGEX_VISITEUR,
+} from './StatsRules.mjs'
 
 const PAS_VISITEUR = { email: { $not: REGEX_VISITEUR } }
 
@@ -23,6 +27,16 @@ async function connexions(audit, depuis) {
     { $project: { _id: 0, total: 1, comptes: { $size: '$comptes' } } },
   ]).toArray()
   return r || { total: 0, comptes: 0 }
+}
+
+async function listeComptes(users, projects) {
+  const comptes = await users.find(PAS_VISITEUR, { projection: CHAMPS_COMPTE }).sort({ signUpDate: -1 }).toArray()
+  const parCompte = await projects.aggregate([
+    { $match: { owner_ref: { $in: comptes.map(u => u._id) } } },
+    { $group: { _id: '$owner_ref', n: { $sum: 1 } } },
+  ]).toArray()
+  const nombre = new Map(parCompte.map(p => [String(p._id), p.n]))
+  return comptes.map(u => ficheComplete(u, nombre.get(String(u._id))))
 }
 
 export async function statistiques(maintenant = new Date()) {
@@ -54,6 +68,7 @@ export async function statistiques(maintenant = new Date()) {
     const n = await projects.countDocuments({ owner_ref: u._id })
     out.derniersComptes.push(ficheCompte(u, n))
   }
+  out.listeComptes = await listeComptes(users, projects)
   return out
 }
 

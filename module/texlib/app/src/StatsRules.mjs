@@ -36,11 +36,39 @@ export function estAdresseVisiteur(email) {
   return REGEX_VISITEUR.test(String(email || ''))
 }
 
-/** Seul le domaine de l'adresse quitte TexLib (jamais l'adresse complète ni le nom). */
+/** Domaine d'une adresse, utilisé par les fiches abrégées de derniersComptes. */
 export function domaine(email) {
   const e = String(email || '').toLowerCase().trim()
   const i = e.lastIndexOf('@')
   return i > 0 ? e.slice(i + 1).slice(0, 100) : ''
+}
+
+function dateIso(d) {
+  return d ? new Date(d).toISOString() : null
+}
+
+/** Champs lus dans la base pour listeComptes : jamais le mot de passe haché ni les jetons. */
+export const CHAMPS_COMPTE = {
+  email: 1, first_name: 1, last_name: 1, signUpDate: 1, lastLoggedIn: 1, lastActive: 1, loginCount: 1, isAdmin: 1,
+}
+
+/**
+ * Fiche complète d'un compte pour l'administration XAMLAB (décision du propriétaire, 15/12/2026).
+ * Données personnelles : le transfert est annoncé sur la page /donnees.
+ */
+export function ficheComplete(user, documents = 0) {
+  return {
+    id: String(user._id),
+    email: String(user.email || ''),
+    prenom: String(user.first_name || ''),
+    nom: String(user.last_name || ''),
+    inscritLe: dateIso(user.signUpDate),
+    derniereConnexion: dateIso(user.lastLoggedIn),
+    derniereActivite: dateIso(user.lastActive),
+    connexions: Number(user.loginCount || 0),
+    documents: Number(documents || 0),
+    admin: user.isAdmin === true,
+  }
 }
 
 /** Fiche d'un compte récent, sans donnée personnelle directe. */
